@@ -186,10 +186,11 @@ test("bản nháp Cloudflare kiểm tra phiên bản và giữ nội dung chưa 
 });
 
 test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi đè GitHub", async () => {
+  const assetPaths = [];
   const env = {
     AUTH: { idFromName: name => name, get: () => ({ fetch: async request => request.headers.get("cookie") === "test-session" ? Response.json({ username: "admin" }) : Response.json({ error: "Cần đăng nhập" }, { status: 401 }) }) },
     GITHUB_TOKEN: "test-only", GITHUB_REPOSITORY: "owner/repo", GITHUB_BRANCH: "main",
-    ASSETS: { fetch: async () => new Response("asset") }
+    ASSETS: { fetch: async request => { assetPaths.push(new URL(request.url).pathname); return new Response("asset"); } }
   };
   let sha = "a".repeat(40);
   let content = html;
@@ -214,6 +215,9 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal((await call("/images/anh-thu.svg")).status, 404);
     assert.equal((await call("/admin/api/articles")).status, 401);
     assert.equal((await call("/admin/api/drafts")).status, 401);
+    const loginPage = await call("/admin/login");
+    assert.equal(loginPage.status, 200);
+    assert.equal(assetPaths.at(-1), "/admin/login");
     assert.equal((await call("/admin/api/drafts", { headers })).status, 503);
     let draftOwner;
     env.DRAFTS = { idFromName: name => { draftOwner = name; return name; }, get: () => ({ fetch: async () => Response.json({ drafts: [] }) }) };
@@ -221,6 +225,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal(draftOwner, "user:admin");
     assert.equal((await call("/admin/api/drafts", { method: "PUT", headers: { ...headers, Origin: "https://other.example" } })).status, 403);
     const adminPage = await call("/admin/", { headers });
+    assert.equal(assetPaths.at(-1), "/admin/");
     assert.match(adminPage.headers.get("Content-Security-Policy"), /style-src 'self' https:\/\/fonts\.googleapis\.com/);
     assert.match(adminPage.headers.get("Content-Security-Policy"), /font-src https:\/\/fonts\.gstatic\.com/);
     const loaded = await (await call("/admin/api/articles", { headers })).json();

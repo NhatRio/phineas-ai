@@ -180,14 +180,14 @@ export default {
       if (!env.AUTH) return json({ error: "Chưa cấu hình đăng nhập quản trị." }, 503);
       const auth = env.AUTH.get(env.AUTH.idFromName("admin"));
       if (["/admin/api/login", "/admin/api/logout"].includes(url.pathname)) return await auth.fetch(request);
-      const loginAssets = ["/admin/login.html", "/admin/login.js", "/admin/style.css"];
+      const loginAssets = ["/admin/login", "/admin/login.html", "/admin/login.js", "/admin/style.css"];
       const isLoginAsset = request.method === "GET" && loginAssets.includes(url.pathname);
       const checkUrl = new URL("/admin/api/auth-check", url);
       const check = isLoginAsset ? null : await auth.fetch(new Request(checkUrl, { headers: { Cookie: request.headers.get("cookie") || "" } }));
       if (check && !check.ok) {
         if (check.status !== 401) return check;
         if (url.pathname.startsWith("/admin/api/")) return json({ error: "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại ở tab mới." }, 401);
-        return Response.redirect(new URL("/admin/login.html", url), 302);
+        return Response.redirect(new URL("/admin/login", url), 302);
       }
       const identity = check ? { sub: `user:${(await check.json()).username}` } : null;
       if (url.pathname === "/admin/api/session") {
@@ -222,7 +222,6 @@ export default {
       if (request.method !== "GET" || !["/admin/", "/admin/index.html", "/admin/app.js", ...loginAssets].includes(url.pathname)) {
         return new Response("Không tìm thấy trang.", { status: 404 });
       }
-      if (url.pathname === "/admin/") url.pathname = "/admin/index.html";
       const asset = await env.ASSETS.fetch(new Request(url, request));
       const headers = new Headers(asset.headers);
       headers.set("Cache-Control", "no-store");
