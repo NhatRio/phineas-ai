@@ -1,10 +1,10 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "hoc-voi-phineas",
+  "name": "phineas-ai",
   "main": "src/worker.js",
   "compatibility_date": "2026-03-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
+  "workers_dev": true,
   "durable_objects": {
     "bindings": [{ "name": "DRAFTS", "class_name": "DraftStore" }, { "name": "AUTH", "class_name": "AuthStore" }]
   },

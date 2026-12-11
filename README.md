@@ -6,8 +6,8 @@ Website là HTML tĩnh; trang quản trị dùng tài khoản riêng, Cloudflare
 
 1. Tạo kho GitHub và đưa các tệp của dự án lên một nhánh, ví dụ `main`. Dự án hiện chưa tự tạo kho hay triển khai. Máy phát triển cần Node.js 20.19 trở lên.
 2. Chạy `npm install`, sau đó chạy `npm run setup:admin` trong terminal. Nhập hai lần mật khẩu tự chọn tối thiểu 20 ký tự; ký tự không hiện trên màn hình. Tên đăng nhập là `admin`. Nên dùng cụm từ ngẫu nhiên dài, duy nhất và lưu trong trình quản lý mật khẩu. Lệnh tạo `.env` chứa bản băm, không chứa mật khẩu thô; không chia sẻ hoặc commit tệp này. Nếu `.env` đã tồn tại, lệnh không ghi đè.
-3. Trong Cloudflare Workers, tạo Worker kết nối với kho GitHub bằng **Workers Builds**. Tên Worker phải khớp `name` trong `wrangler.jsonc` (hoặc sửa tên trong tệp cho khớp). Chọn nhánh cần triển khai; để thư mục gốc là thư mục chứa `wrangler.jsonc`, lệnh triển khai là `npm run deploy`. Wrangler tự chạy bước tạo thư mục `dist` từ các tệp nguồn. Không cần commit `dist`.
-4. Gắn tên miền riêng cho Worker trong Cloudflare, bật HTTPS và bảo đảm lưu lượng đến Worker đi qua Cloudflare. Cấu hình hiện tắt địa chỉ `workers.dev`; hãy dùng tên miền riêng.
+3. Trong Cloudflare Workers, tạo Worker kết nối với kho GitHub bằng **Workers Builds**. Tên Worker là `phineas-ai` và phải khớp với `name` trong `wrangler.jsonc`. Chọn nhánh cần triển khai; để thư mục gốc là thư mục chứa `wrangler.jsonc`, lệnh triển khai là `npm run deploy`. Wrangler tự chạy bước tạo thư mục `dist` từ các tệp nguồn. Không cần commit `dist`.
+4. Địa chỉ `workers.dev` được bật; dùng URL mà Cloudflare hiển thị trong **Settings → Domains & Routes**. Nếu muốn dùng tên miền riêng, gắn tên miền đó cho Worker trong Cloudflare và bảo đảm lưu lượng đi qua Cloudflare.
 5. Tạo GitHub fine-grained personal access token chỉ dành cho kho này, với quyền **Contents: read and write** và **Metadata: read**. Tài khoản sở hữu token phải được phép ghi trực tiếp vào nhánh được chọn. Đặt thời hạn phù hợp, không đưa token vào mã nguồn hoặc Git.
 6. Trong **Workers → Settings → Variables and Secrets**, thêm các mục sau dưới dạng **Secret** và triển khai lại:
 
