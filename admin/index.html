@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quản lý bài viết — Học Với Phineas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/style.css">
+  <script src="/admin/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">P</span> Học Với Phineas<span class="brand-dot">.</span></a>
+      <nav class="topnav" aria-label="Điều hướng quản trị">
+        <a id="library-link" href="/admin/#thu-vien" aria-current="page">Bài viết</a>
+        <a href="/">Trang chủ</a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="logout" class="preview-button" type="button">Đăng xuất</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Đổi giao diện sáng/tối">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>
+        </button>
+        <a class="back" href="/">Xem website <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <div id="library-view">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> KHÔNG GIAN QUẢN TRỊ</p>
+        <h1 id="page-title">Một ý tưởng mới.<br><span>Một điều để chia sẻ.</span></h1>
+        <p>Viết, chỉnh sửa và lưu những điều bạn muốn chia sẻ về AI và dữ liệu.</p>
+        <button id="new-article" class="primary" type="button">Tạo bài viết <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="hero-overview" aria-label="Tổng quan thư viện">
+        <div class="overview-orbit orbit-one"></div><div class="overview-orbit orbit-two"></div>
+        <div class="overview-top"><span>THƯ VIỆN CỦA BẠN</span><span aria-hidden="true">✦</span></div>
+        <div class="overview-content"><div class="overview-icon" aria-hidden="true">✳</div><strong id="article-count">—</strong><span>bài viết trong thư viện</span></div>
+        <div class="overview-bottom"><span>AI &amp; DỮ LIỆU</span><span>HỌC VỚI PHINEAS</span></div>
+      </div>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite">Đang tải bài viết…</p>
+    <div class="workspace-heading" id="thu-vien">
+      <div><p class="eyebrow">THƯ VIỆN KIẾN THỨC</p><h2>Không gian bài viết.</h2></div>
+      <p>Chọn một bài viết hoặc bắt đầu từ trang trắng.</p>
+    </div>
+      <section class="library" aria-label="Thư viện bài viết">
+        <section id="drafts-section" class="drafts-section" aria-labelledby="drafts-title" hidden>
+          <div class="drafts-heading"><div><p class="sidebar-kicker">CHƯA XUẤT BẢN</p><h3 id="drafts-title">Bản nháp của bạn</h3></div><p>Chọn bản nháp để tiếp tục chỉnh sửa.</p></div>
+          <ul id="draft-list"></ul>
+        </section>
+        <p id="draft-list-status" class="hint" role="status"></p>
+        <div class="library-tools"><div><p class="sidebar-kicker">THƯ VIỆN</p><h3>Tất cả bài viết <span id="list-count" class="count-badge">—</span></h3></div><label class="search-box" for="article-search"><span aria-hidden="true">⌕</span><input id="article-search" type="search" aria-label="Tìm trong bài viết" placeholder="Tìm trong bài viết..." autocomplete="off"></label><button id="refresh" class="refresh-button" type="button" title="Tải lại bài viết" aria-label="Tải lại bài viết">↻</button><button id="new-article-library" class="primary" type="button">Tạo bài viết <span aria-hidden="true">↗</span></button></div>
+        <ul id="article-list"></ul>
+        <p id="no-results" class="no-results" hidden>Không tìm thấy bài viết phù hợp.</p>
+        <div class="sidebar-note"><span class="note-icon" aria-hidden="true">↗</span><p><strong id="storage-heading">Kết nối với GitHub</strong><br><span id="storage-description">Bài viết được lưu trong kho mã nguồn của bạn.</span></p></div>
+      </section>
+    </div>
+      <section id="editor-view" class="editor" aria-label="Trình soạn thảo bài viết" hidden>
+        <button id="back-to-library" class="editor-back" type="button">← Quay lại thư viện</button>
+        <form id="article-form" novalidate>
+          <div class="editor-heading"><div><p class="eyebrow">TRÌNH SOẠN THẢO</p><h2 id="editor-heading">Bài viết mới</h2><p class="editor-subtitle">Biến những điều bạn biết thành câu chuyện của riêng mình.</p></div><span class="draft-label" id="draft-label">Chưa lưu</span></div>
+          <div class="fields">
+            <div class="field-intro wide"><span class="field-number">01</span><div><h3>Thông tin cơ bản</h3><p>Những thông tin giúp người đọc tìm thấy bài viết của bạn.</p></div></div>
+            <label class="wide">Tiêu đề <span class="required">*</span><input name="title" maxlength="180" required placeholder="Ví dụ: AI có thể giúp gì cho công việc?"></label>
+            <label>Đường dẫn <span class="required">*</span><input name="id" maxlength="80" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="vi-du-bai-viet"><small>Chữ thường không dấu, số và dấu gạch ngang. Không thể đổi sau khi lưu.</small></label>
+            <div><label for="category">Chủ đề <span class="required">*</span></label><select id="category" name="category" required><option>AI căn bản</option><option>Dữ liệu</option><option>Doanh nghiệp</option><option>Ứng dụng</option></select><details class="add-topic"><summary>+ Thêm chủ đề</summary><label for="new-category">Tên chủ đề mới</label><div class="topic-input"><input id="new-category" maxlength="50" placeholder="Ví dụ: Kỹ thuật dữ liệu"><button id="add-category" type="button" class="preview-button">Thêm</button></div><p id="category-status" class="hint" role="status"></p></details></div>
+            <label class="wide">Mô tả ngắn <span class="required">*</span><textarea name="excerpt" maxlength="500" rows="3" required placeholder="Giới thiệu ngắn gọn điều người đọc sẽ khám phá..."></textarea></label>
+            <label>Thời gian đọc (phút) <span class="required">*</span><input name="minutes" type="number" min="1" max="180" value="5" required></label>
+            <section id="image-manager" class="image-manager wide" aria-labelledby="image-heading" hidden>
+              <div class="field-intro"><span class="field-number">✦</span><div><h3 id="image-heading">Thư viện hình ảnh</h3><p>Ảnh được lưu vào thư mục images trên máy. PNG, JPG/JPEG, GIF hoặc WebP, tối đa 5 MB.</p></div></div>
+              <label for="image-upload">Tải ảnh từ máy</label>
+              <div class="image-actions"><input id="image-upload" type="file" accept=".jpg,.jpeg,image/png,image/jpeg,image/gif,image/webp"><button id="upload-image" type="button">Tải lên</button></div>
+              <label for="image-choice">Chọn ảnh trong thư viện</label>
+              <select id="image-choice"><option value="">Chưa có ảnh</option></select>
+              <img id="image-preview" class="image-preview" alt="Xem trước ảnh đã chọn" hidden>
+              <label for="image-description">Mô tả ảnh</label>
+              <input id="image-description" maxlength="500" placeholder="Mô tả ngắn cho người đọc dùng trình đọc màn hình">
+              <div class="image-actions">
+                <button id="set-cover" type="button">Dùng làm ảnh bìa</button>
+                <button id="insert-image" type="button">Chèn vào nội dung</button>
+                <button id="remove-cover" type="button">Bỏ ảnh bìa</button>
+              </div>
+              <p id="cover-info" class="hint">Chưa chọn ảnh bìa.</p>
+              <p id="image-status" class="hint" role="status" aria-live="polite"></p>
+              <input type="hidden" name="image" disabled>
+              <input type="hidden" name="imageAlt" disabled>
+            </section>
+            <div class="field-intro wide content-intro"><span class="field-number">02</span><div><h3>Nội dung bài viết</h3><p>Soạn thảo bằng HTML và sử dụng các nút để chèn nhanh thẻ.</p></div></div>
+            <div class="wide content-field" id="content-field">
+              <div class="content-field-heading"><label for="body">Nội dung HTML <span class="required">*</span></label></div>
+              <p class="hint">Hỗ trợ &lt;p&gt;, &lt;h2&gt;, &lt;h3&gt;, &lt;strong&gt;, &lt;em&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;a&gt; và ảnh trong thư mục images. Nội dung không an toàn sẽ bị loại bỏ khi lưu.</p>
+              <div class="format-tools" aria-label="Chèn thẻ HTML">
+                <button type="button" data-tag="p">Đoạn văn</button><button type="button" data-tag="h3">Tiêu đề mục</button><button type="button" data-tag="strong">In đậm</button><button type="button" data-tag="em">In nghiêng</button><button type="button" data-tag="ul">Danh sách</button>
+              </div>
+              <textarea id="body" name="body" rows="18" maxlength="50000" required spellcheck="false" placeholder="&lt;p&gt;Nội dung bài viết...&lt;/p&gt;"></textarea>
+            </div>
+          </div>
+          <div class="form-footer"><div><p><span aria-hidden="true">✦</span> <span id="storage-footer">Bài viết sẽ được lưu vào GitHub và hiển thị sau khi Cloudflare triển khai xong.</span></p><p id="editor-status" class="editor-status" role="status" aria-live="polite"></p><button id="retry-draft" class="draft-retry" type="button" hidden>Thử đồng bộ nháp lại</button></div><div class="form-actions"><button class="preview-button" id="preview" type="button">Xem trước</button><button class="preview-button" id="save-draft" type="button">Lưu bản nháp</button><button class="primary" id="save" type="submit">Lưu bài viết <span aria-hidden="true">↗</span></button></div></div>
+        </form>
+      </section>
+  </main>
+  <dialog id="leave-dialog" class="leave-dialog" aria-labelledby="leave-title">
+    <h2 id="leave-title">Bài viết chưa được lưu</h2>
+    <p>Những thay đổi chưa lưu sẽ bị hủy. Bạn có muốn tiếp tục?</p>
+    <div class="leave-actions">
+      <button id="leave-discard" type="button" class="preview-button">Hủy thay đổi</button>
+      <button id="leave-stay" type="button" class="primary">Ở lại</button>
+    </div>
+  </dialog>
+  <div id="save-notice" class="save-notice" role="status" aria-live="polite" hidden>
+    <span class="save-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+    <div><strong id="save-notice-title">Đã lưu bài viết</strong><p id="save-notice-text"></p></div>
+    <button id="close-save-notice" type="button" aria-label="Đóng thông báo lưu">×</button>
+  </div>
+</body>
+</html>
