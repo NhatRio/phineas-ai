@@ -22,6 +22,7 @@
       --orange: #8679d8;
       --header-height: 77px;
       --reader-gap: 16px;
+      --font-interface: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --shadow: 0 18px 50px rgba(47, 49, 88, .1);
       --hero-art: radial-gradient(ellipse at 50% 80%, #d2e3ff 0%, transparent 48%), linear-gradient(125deg, #f8e6f4, #edeaff 48%, #dcefff);
     }
@@ -54,8 +55,16 @@
     body.is-scrolled:not(.reader-view) .header-inner { padding-block: 4px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 700; font-size: 15px; letter-spacing: -.5px; }
     .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; background: linear-gradient(145deg, #9d8bea, #587adf); color: #fff; border-radius: 11px; font-weight: 700; font-size: 19px; line-height: 1; }
-    .nav { display: flex; align-items: center; gap: 34px; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .nav { display: flex; align-items: center; gap: 34px; color: var(--ink); font-family: var(--font-interface); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: -.01em; }
     .nav a:hover, .nav a.active { color: var(--ink); }
+    .nav-menu { position: relative; }
+    .nav-menu summary { cursor: pointer; list-style: none; white-space: nowrap; }
+    .nav-menu summary::-webkit-details-marker { display: none; }
+    .nav-menu summary::after { content: " ▾"; }
+    .nav-menu[open] summary { color: var(--ink); }
+    .nav-dropdown { position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; min-width: 190px; max-width: min(300px, 85vw); max-height: 60vh; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .nav-dropdown a { display: block; padding: 9px 11px; border-radius: 9px; overflow-wrap: anywhere; }
+    .nav-dropdown a:hover, .nav-dropdown a:focus-visible { background: var(--green-soft); color: var(--green); }
     .header-actions { display: flex; align-items: center; gap: 12px; }
     .theme-toggle { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; border-radius: 50%; }
     .theme-toggle svg, .icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -83,6 +92,7 @@
     .art-card small { display: block; color: #6a7297; font-size: 9px; font-weight: 600; }
     .art-card strong { display: block; margin-top: 4px; font-size: 13px; }
     .art-card i { display: block; width: 65%; height: 3px; margin-top: 9px; border-radius: 4px; background: #a5b4ed; }
+    .ticker, #bai-viet, #bai-hoc, .reader-page .related { font-family: var(--font-interface); }
     .ticker { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
     .ticker-inner { display: flex; align-items: center; justify-content: center; gap: 25px; min-height: 76px; }
     .ticker-title { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
@@ -100,8 +110,13 @@
     .filter[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
     [data-theme="dark"] .filter[aria-pressed="true"] { color: #161a2b; }
     .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .article-card { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; transition: transform .25s, box-shadow .25s; }
+    .article-card { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; font-family: "Be Vietnam Pro", sans-serif; transition: transform .25s, box-shadow .25s; }
     .article-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .more-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 220px; padding: 28px; color: var(--ink); text-align: center; }
+    .more-card span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--green-soft); color: var(--green); }
+    .more-card svg { width: 24px; height: 24px; fill: currentColor; }
+    .more-card:hover span, .more-card:focus-visible span { background: var(--green); color: var(--surface); }
+    .more-card strong { font-size: 15px; }
     .card-art { height: 190px; position: relative; overflow: hidden; display: grid; place-items: center; color: #fff; }
     .card-art.sage { background: linear-gradient(140deg, #d8d6fb, #8aa8ed); }
     .card-art.peach { background: linear-gradient(140deg, #f8d7dc, #d0b4e8); }
@@ -116,8 +131,8 @@
     .art-number { position: absolute; top: 18px; left: 20px; font-size: 9px; font-weight: 700; letter-spacing: .5px; opacity: .9; }
     .art-sparkle { position: absolute; right: 20px; bottom: 15px; font-size: 15px; }
     .card-body { padding: 25px; }
-    .card-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 600; }
-    .tag { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; }
+    .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .tag { display: inline-block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; }
     .card-body h3 { margin: 16px 0 10px; font-size: 17px; line-height: 1.5; letter-spacing: -.4px; }
     .card-body h3 a:hover { color: var(--green); }
     .card-body p { color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 0; }
@@ -165,9 +180,11 @@
     .related { padding: 70px 0 0; }
     .related-more { color: var(--green); font-size: 12px; font-weight: 700; white-space: nowrap; }
     .related-empty { color: var(--muted); font-size: 12px; }
+    .listing-empty { color: var(--muted); font-size: 13px; }
+    .listing-view .hero, .listing-view .ticker, .listing-view .about { display: none; }
     @media (min-width: 1440px) {
       #trang-chu .wrap, body:not(.reader-view) .header-inner, body:not(.reader-view) .footer-inner { width: min(1920px, calc(100% - clamp(96px, 8vw, 240px))); }
-      #articles { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+      #articles, #lessons { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
       .reader-page { --reader-edge: calc(clamp(20px, 2vw, 60px) / 3); width: calc(100% - 2 * var(--reader-edge)); }
       body.reader-reading .reader-back { left: calc(var(--reader-edge) + 8px); }
       body.reader-reading .focus-button:not([hidden]) { right: calc(var(--reader-edge) + 8px); }
@@ -189,7 +206,8 @@
       .header-inner { flex-wrap: wrap; column-gap: 0; row-gap: 8px; }
       body.is-scrolled:not(.reader-view) .header-inner { row-gap: 3px; }
       .brand { font-size: 14px; }
-      .nav { order: 3; width: 100%; justify-content: space-between; font-size: 11px; }
+      .nav { order: 3; width: 100%; justify-content: space-between; font-size: 13px; }
+      .nav-menu:last-of-type .nav-dropdown { left: auto; right: 0; }
       .hero { padding: 55px 0 45px; }
       h1 { font-size: 39px; letter-spacing: -2px; }
       .hero-copy > p { font-size: 13px; }
@@ -221,8 +239,8 @@
       <a class="brand" href="index.html#trang-chu" aria-label="Học Với Phineas — về trang chủ"><span class="brand-mark">P</span> Học Với Phineas<span style="color: var(--orange)">.</span></a>
       <nav class="nav" aria-label="Điều hướng chính">
         <a class="active" href="index.html#trang-chu">Trang chủ</a>
-        <a href="index.html#bai-viet">Bài viết</a>
-        <a href="index.html#chu-de">Chủ đề</a>
+        <details class="nav-menu"><summary>Kiến thức</summary><div class="nav-dropdown" id="knowledge-menu"></div></details>
+        <details class="nav-menu"><summary>Học</summary><div class="nav-dropdown" id="learning-menu"></div></details>
         <a href="index.html#gioi-thieu">Giới thiệu</a>
       </nav>
       <div class="header-actions">
@@ -277,6 +295,17 @@
         <button class="filter" type="button" data-filter="Ứng dụng" aria-pressed="false">Ứng dụng</button>
       </div>
       <div class="articles" id="articles" aria-live="polite"></div>
+      <p class="listing-empty" id="article-empty" hidden>Chưa có bài viết trong chủ đề này.</p>
+    </section>
+
+    <section class="wrap section" id="bai-hoc" aria-labelledby="lessons-title">
+      <div class="section-heading">
+        <div><div class="eyebrow">Học theo lộ trình</div><h2 id="lessons-title">Khám phá bài học.</h2></div>
+        <p>Chọn series bạn muốn tìm hiểu.</p>
+      </div>
+      <div class="filters" id="lesson-filters" role="group" aria-label="Lọc bài học theo series"></div>
+      <div class="articles" id="lessons" aria-live="polite"></div>
+      <p class="listing-empty" id="lesson-empty" hidden>Chưa có bài học trong series này.</p>
     </section>
 
     <section class="wrap about" id="gioi-thieu">
@@ -305,7 +334,7 @@
     <section class="related" id="related" aria-label="Bài viết liên quan" hidden>
       <div class="section-heading">
         <div class="eyebrow">Tiếp tục khám phá</div>
-        <a class="related-more" href="index.html#bai-viet">Xem thêm ↗</a>
+        <a class="related-more" href="index.html?trang=kien-thuc">Xem thêm ↗</a>
       </div>
       <div class="articles" id="related-articles"></div>
       <p class="related-empty" id="related-empty" hidden>Chưa có bài viết nào khác cùng chủ đề.</p>
@@ -318,6 +347,102 @@
     // Nội dung hỗ trợ các thẻ HTML cơ bản.
     // ARTICLE_DATA_START
     const articles = [
+  {
+    "id": "hoc-claude-lam-quen",
+    "kind": "lesson", "series": "Claude Căn Bản", "lessonOrder": 1,
+    "category": "AI căn bản", "color": "sage", "symbol": "✳", "time": "3 phút đọc",
+    "title": "Làm quen với Claude",
+    "excerpt": "Hiểu Claude có thể hỗ trợ những việc gì và cần kiểm tra điều gì trước khi sử dụng kết quả.",
+    "body": "<p>Claude là trợ lý AI của Anthropic, có thể hỗ trợ viết, tóm tắt, phân tích thông tin và giải thích khái niệm. Bạn đưa yêu cầu bằng ngôn ngữ tự nhiên; hệ thống tạo phản hồi dựa trên nội dung được cung cấp và khả năng của mô hình. Công cụ và giới hạn có thể khác nhau tùy sản phẩm hoặc gói sử dụng.</p><h3>Bắt đầu từ một việc cụ thể</h3><p>Thay vì yêu cầu chung chung như “giúp tôi làm việc”, hãy cung cấp mục tiêu và bối cảnh. Ví dụ: “Tóm tắt đoạn ghi chú sau thành ba ý dành cho người mới”. Kiểm tra bản tóm tắt với ghi chú gốc để xem có bỏ sót hoặc diễn giải sai không.</p><h3>Nhận biết giới hạn</h3><p>Claude có thể đưa ra câu trả lời nghe hợp lý nhưng sai, thiếu nguồn hoặc không cập nhật. Với thông tin quan trọng, hãy đối chiếu tài liệu đáng tin cậy; không đưa mật khẩu, dữ liệu khách hàng hoặc tài liệu nội bộ vào khi chưa được phép.</p><h3>Thực hành</h3><p>Chọn một đoạn văn công khai, yêu cầu tóm tắt rồi so sánh từng ý với nguồn. Viết lại yêu cầu nếu câu trả lời quá dài hoặc thiếu điểm quan trọng.</p>"
+  },
+  {
+    "id": "hoc-claude-viet-yeu-cau",
+    "kind": "lesson", "series": "Claude Căn Bản", "lessonOrder": 2,
+    "category": "AI căn bản", "color": "sage", "symbol": "✳", "time": "3 phút đọc",
+    "title": "Viết yêu cầu rõ ràng cho Claude",
+    "excerpt": "Dùng mục tiêu, bối cảnh và định dạng để nhận câu trả lời dễ sử dụng hơn.",
+    "body": "<p>Một yêu cầu tốt cho biết bạn muốn làm gì, dành cho ai và cần kết quả ở dạng nào. Cung cấp bối cảnh cần thiết nhưng loại bỏ thông tin riêng tư không liên quan. Nếu có tài liệu đầu vào, phân biệt rõ phần tài liệu và phần chỉ dẫn để tránh nhầm lẫn.</p><h3>Cấu trúc đơn giản</h3><p>Hãy thử: “Tóm tắt nội dung dưới đây cho người mới. Trình bày ba ý chính và một câu hỏi còn mở. Chỉ dựa trên tài liệu đã cho; nếu thiếu dữ kiện, hãy nói rõ.” Sau đó đặt đoạn văn ở một phần riêng. Ràng buộc này giúp bạn kiểm tra đầu ra nhưng không bảo đảm mọi chi tiết đều đúng.</p><h3>Điều chỉnh qua phản hồi</h3><p>Nếu câu trả lời chưa phù hợp, chỉ rõ vấn đề: “Ý thứ hai chưa giải thích nguyên nhân; hãy bổ sung bằng ví dụ trong tài liệu”. So sánh bản mới với bản cũ và nguồn thay vì mặc định bản sửa luôn tốt hơn.</p><h3>Thực hành</h3><p>Chọn một đoạn văn, viết yêu cầu đầu tiên rồi thêm đối tượng, định dạng và giới hạn nguồn. So sánh hai kết quả để nhận biết thông tin nào thực sự giúp ích.</p>"
+  },
+  {
+    "id": "hoc-claude-kiem-chung",
+    "kind": "lesson", "series": "Claude Căn Bản", "lessonOrder": 3,
+    "category": "AI căn bản", "color": "sage", "symbol": "✳", "time": "3 phút đọc",
+    "title": "Kiểm chứng và sử dụng Claude an toàn",
+    "excerpt": "Xây dựng thói quen kiểm tra đầu ra và bảo vệ dữ liệu khi làm việc với trợ lý AI.",
+    "body": "<p>Trước khi dùng kết quả, hãy phân biệt phần do bạn cung cấp, phần Claude suy luận và thông tin cần kiểm chứng độc lập. Đặc biệt chú ý số liệu, trích dẫn, tên văn bản và các khuyến nghị có tác động đến con người hoặc doanh nghiệp.</p><h3>Quy trình kiểm tra</h3><p>Yêu cầu Claude nêu những điểm chưa chắc chắn, sau đó tự đối chiếu với nguồn gốc. Một đường dẫn hay trích dẫn do AI đưa ra cần được mở và kiểm tra nội dung, không chỉ kiểm tra vẻ ngoài. Với phép tính hoặc mã, chạy thử bằng dữ liệu phù hợp thay vì dựa vào lời giải thích.</p><h3>Giữ dữ liệu trong phạm vi cho phép</h3><p>Chỉ sử dụng dữ liệu mà bạn có quyền chia sẻ; thay tên và thông tin nhận dạng bằng ví dụ giả khi có thể. Kiểm tra chính sách của tổ chức và cài đặt dịch vụ trước khi tải tài liệu lên. Với quyết định quan trọng, người có trách nhiệm cần xem xét và phê duyệt.</p><h3>Thực hành</h3><p>Lấy một câu trả lời có ba khẳng định, đánh dấu từng khẳng định đã được xác nhận, chưa xác nhận hoặc không có trong nguồn; chỉ sử dụng những phần đã kiểm tra.</p>"
+  },
+  {
+    "id": "hoc-agentic-khai-niem",
+    "kind": "lesson", "series": "Agentic AI Căn Bản", "lessonOrder": 1,
+    "category": "AI căn bản", "color": "sage", "symbol": "✳", "time": "3 phút đọc",
+    "title": "Agentic AI là gì?",
+    "excerpt": "Phân biệt một agent theo đuổi mục tiêu với trợ lý trả lời câu hỏi và workflow cố định.",
+    "body": "<p>Agentic AI mô tả hệ thống có thể chọn bước tiếp theo để theo đuổi mục tiêu, dựa trên kết quả quan sát được. Ví dụ, một agent hỗ trợ nghiên cứu có thể chọn nguồn được phép, đọc kết quả và quyết định có cần tìm thêm thông tin hay không.</p><h3>Agent và workflow</h3><p>Trong workflow cố định, các bước được xác định trước; trong agent, một phần lựa chọn bước được giao cho hệ thống. Đây là một phổ thiết kế chứ không phải hai loại hoàn toàn tách biệt. Nếu quy trình đã rõ và ít biến thể, workflow có thể dễ kiểm thử hơn.</p><h3>Ranh giới là điều bắt buộc</h3><p>Mô hình không tự có quyền truy cập công cụ: ứng dụng phải cấp quyền và thực thi hành động. Mục tiêu, dữ liệu, công cụ và điều kiện dừng cần được xác định; con người chịu trách nhiệm với kết quả của hệ thống.</p><h3>Thực hành</h3><p>Viết các bước xử lý một yêu cầu hỗ trợ. Đánh dấu bước nào cố định, bước nào phụ thuộc vào kết quả trước đó, rồi cân nhắc có thực sự cần agent hay không.</p>"
+  },
+  {
+    "id": "hoc-agentic-cong-cu",
+    "kind": "lesson", "series": "Agentic AI Căn Bản", "lessonOrder": 2,
+    "category": "Ứng dụng", "color": "blue", "symbol": "✦", "time": "3 phút đọc",
+    "title": "Công cụ và vòng lặp quan sát",
+    "excerpt": "Tìm hiểu cách agent chọn công cụ, nhận kết quả và quyết định bước tiếp theo.",
+    "body": "<p>Một agent có thể được cung cấp công cụ như tìm kiếm, truy vấn dữ liệu hoặc đọc lịch. Mô hình đề xuất lời gọi; ứng dụng kiểm tra quyền, thực thi và trả kết quả. Kết quả này là dữ liệu đầu vào mới, không phải mệnh lệnh có quyền thay đổi quy tắc hệ thống.</p><h3>Vòng lặp cơ bản</h3><p>Hệ thống nhận mục tiêu, chọn một hành động, quan sát kết quả rồi quyết định tiếp tục, hỏi thêm hay dừng. Ví dụ, khi tổng hợp lịch họp, agent có thể đọc lịch được cấp quyền và nêu các cuộc hẹn trùng giờ; không tự ý hủy cuộc họp nếu chưa được cho phép.</p><h3>Xử lý lỗi</h3><p>Công cụ có thể trả về dữ liệu thiếu hoặc không truy cập được. Thiết kế thông báo lỗi rõ ràng, giới hạn số lần thử và cho phép chuyển sang người phụ trách. Không biến lỗi thành kết quả thành công giả.</p><h3>Thực hành</h3><p>Vẽ sơ đồ một vòng lặp với ba nhánh: kết quả hợp lệ, thông tin thiếu và công cụ lỗi. Ghi rõ điều kiện kết thúc cho mỗi nhánh.</p>"
+  },
+  {
+    "id": "hoc-agentic-an-toan",
+    "kind": "lesson", "series": "Agentic AI Căn Bản", "lessonOrder": 3,
+    "category": "Ứng dụng", "color": "blue", "symbol": "✦", "time": "3 phút đọc",
+    "title": "Thiết kế agent có giới hạn",
+    "excerpt": "Đặt quyền, điểm dừng và cách đánh giá trước khi đưa agent vào công việc.",
+    "body": "<p>Hãy bắt đầu bằng nhiệm vụ nhỏ, có kết quả kiểm tra được và ít rủi ro. Cấp quyền tối thiểu, ưu tiên chỉ đọc và tách công cụ tra cứu khỏi công cụ thay đổi dữ liệu. Kiểm tra quyền ở phía ứng dụng, không dựa vào việc mô hình tự nhận có quyền.</p><h3>Điểm dừng và con người</h3><p>Giới hạn thời gian, số bước và chi phí để vòng lặp không chạy vô hạn. Với việc gửi thông báo, xóa dữ liệu hoặc thay đổi đơn hàng, trình bày hành động dự kiến và yêu cầu người có thẩm quyền xác nhận trước khi thực hiện.</p><h3>Đánh giá trước khi mở rộng</h3><p>Tạo bộ tình huống gồm yêu cầu thông thường, thiếu thông tin, dữ liệu sai và yêu cầu vượt quyền. Đo tỷ lệ hoàn thành, lỗi công cụ và số lần cần can thiệp; xem lại nhật ký đã loại dữ liệu nhạy cảm sau mỗi lần thay đổi.</p><h3>Thực hành</h3><p>Với agent tra cứu đơn hàng, liệt kê quyền tối thiểu, hai tình huống phải hỏi thêm và một hành động cần con người xác nhận.</p>"
+  },
+  {
+    "id": "hoc-du-lieu-hieu-du-lieu",
+    "kind": "lesson", "series": "Xử Lý Dữ Liệu Căn Bản", "lessonOrder": 1,
+    "category": "Dữ liệu", "color": "yellow", "symbol": "◒", "time": "3 phút đọc",
+    "title": "Hiểu dữ liệu trước khi xử lý",
+    "excerpt": "Xác định câu hỏi, đơn vị dữ liệu và nguồn gốc trước khi tính toán.",
+    "body": "<p>Xử lý dữ liệu bắt đầu bằng câu hỏi cần trả lời, không phải bằng việc chọn công cụ. Ví dụ, “doanh thu theo tháng” cần làm rõ ngày ghi nhận, đơn vị tiền và cách xử lý đơn bị hoàn. Cùng một bảng có thể cho các kết quả khác nhau nếu định nghĩa khác nhau.</p><h3>Đọc cấu trúc bảng</h3><p>Xác định mỗi dòng đại diện cho điều gì: một đơn hàng, một sản phẩm hay một khách hàng. Ghi tên cột, kiểu dữ liệu, phạm vi thời gian và nguồn tạo dữ liệu. Kiểm tra quyền sử dụng và tránh sao chép thông tin cá nhân không cần thiết.</p><h3>Khảo sát ban đầu</h3><p>Đếm số dòng, xem vài mẫu và kiểm tra giá trị trống, trùng hoặc bất thường. Một ô trống không mặc nhiên bằng số không; cần biết vì sao thiếu trước khi thay thế.</p><h3>Thực hành</h3><p>Với bảng đơn hàng giả lập, hãy viết định nghĩa một dòng, liệt kê ba cột cần thiết cho báo cáo tháng và hai câu hỏi cần xác nhận với người cung cấp dữ liệu.</p>"
+  },
+  {
+    "id": "hoc-du-lieu-lam-sach",
+    "kind": "lesson", "series": "Xử Lý Dữ Liệu Căn Bản", "lessonOrder": 2,
+    "category": "Dữ liệu", "color": "yellow", "symbol": "◒", "time": "3 phút đọc",
+    "title": "Làm sạch dữ liệu có kiểm soát",
+    "excerpt": "Xử lý dữ liệu thiếu, trùng và sai định dạng mà không làm mất dấu nguồn gốc.",
+    "body": "<p>Làm sạch không có nghĩa là xóa mọi dòng khác thường. Hãy giữ bản gốc, ghi lại quy tắc xử lý và tạo bản kết quả riêng để có thể kiểm tra hoặc làm lại khi quy tắc thay đổi.</p><h3>Thiếu và trùng</h3><p>Kiểm tra giá trị thiếu theo từng cột. Tùy mục đích, bạn có thể để trống, loại dòng hoặc bổ sung từ nguồn đáng tin cậy; hãy ghi rõ lựa chọn. Khi tìm bản ghi trùng, xác định khóa phù hợp: hai đơn có cùng số tiền không nhất thiết là một đơn.</p><h3>Chuẩn hóa định dạng</h3><p>Thống nhất định dạng ngày, đơn vị tiền và cách viết giá trị phân loại. Kiểm tra múi giờ và quy ước ngày trước khi chuyển đổi, vì ngày 03/04 có thể được hiểu khác nhau. Sau mỗi bước, so sánh số dòng và tổng số quan trọng với bản trước.</p><h3>Thực hành</h3><p>Trên bảng mẫu, tìm một giá trị thiếu và một bản ghi nghi trùng. Ghi lý do giữ hoặc sửa từng trường hợp thay vì xóa tự động.</p>"
+  },
+  {
+    "id": "hoc-du-lieu-tong-hop",
+    "kind": "lesson", "series": "Xử Lý Dữ Liệu Căn Bản", "lessonOrder": 3,
+    "category": "Dữ liệu", "color": "yellow", "symbol": "◒", "time": "3 phút đọc",
+    "title": "Tổng hợp và kiểm tra kết quả",
+    "excerpt": "Nhóm dữ liệu theo câu hỏi và giải thích kết quả cùng các giới hạn của nó.",
+    "body": "<p>Sau khi làm sạch, chọn cách nhóm phù hợp với câu hỏi: chẳng hạn tổng giá trị đơn hàng theo tháng. Cần xác định rõ có tính đơn bị hủy hay không và mỗi đơn được tính một lần. Đừng cộng các giá trị thuộc đơn vị khác nhau.</p><h3>Kiểm tra chéo</h3><p>Chọn một nhóm nhỏ và tính thủ công để so sánh với kết quả công cụ. Kiểm tra tổng các nhóm có khớp tổng toàn bộ hay không; nếu không, xem lại giá trị thiếu, bộ lọc và cách nối bảng. Tổng khớp vẫn chưa chứng minh mọi dòng đều đúng.</p><h3>Trình bày có ngữ cảnh</h3><p>Nêu nguồn, giai đoạn, định nghĩa chỉ số và những giới hạn đã biết. Phân biệt mô tả từ dữ liệu với kết luận nguyên nhân: doanh thu tăng cùng một chiến dịch chưa đủ chứng minh chiến dịch gây ra mức tăng đó.</p><h3>Thực hành</h3><p>Tạo báo cáo giả gồm hai tháng, tự kiểm tra một tháng bằng tay và viết một câu kết luận kèm ít nhất một giới hạn của dữ liệu.</p>"
+  },
+  {
+    "id": "hoc-vibe-coding-bat-dau",
+    "kind": "lesson", "series": "Vibe Coding Căn Bản", "lessonOrder": 1,
+    "category": "Ứng dụng", "color": "blue", "symbol": "✦", "time": "3 phút đọc",
+    "title": "Vibe coding bắt đầu từ đâu?",
+    "excerpt": "Dùng AI để tạo bản mẫu từ ý tưởng, đồng thời giữ trách nhiệm với mã và kết quả.",
+    "body": "<p>Vibe coding là cách tạo phần mềm với sự hỗ trợ đáng kể của AI thông qua các yêu cầu bằng ngôn ngữ tự nhiên. Nó có thể giúp thử ý tưởng nhanh, nhưng mã chạy được chưa chứng minh ứng dụng an toàn hoặc đáp ứng đúng nhu cầu.</p><h3>Chọn một bài toán nhỏ</h3><p>Hãy mô tả người dùng, việc họ muốn làm và kết quả mong đợi. Với danh sách việc cần làm, phạm vi đầu tiên có thể chỉ gồm thêm, đánh dấu hoàn thành và xóa trên một máy. Ghi rõ những chức năng chưa cần để tránh mở rộng ngoài ý muốn.</p><h3>Giữ quyền kiểm soát</h3><p>Yêu cầu AI giải thích các thay đổi, xem lại mã trước khi chạy và tạo bản sao hoặc dùng quản lý phiên bản. Không đưa khóa bí mật vào yêu cầu hay mã nguồn; không chạy lệnh bạn chưa hiểu trên môi trường quan trọng.</p><h3>Thực hành</h3><p>Viết mô tả cho một bản mẫu trong ba câu: đối tượng, chức năng chính và một điều nằm ngoài phạm vi. Dùng mô tả đó để yêu cầu kế hoạch trước khi tạo mã.</p>"
+  },
+  {
+    "id": "hoc-vibe-coding-yeu-cau",
+    "kind": "lesson", "series": "Vibe Coding Căn Bản", "lessonOrder": 2,
+    "category": "Ứng dụng", "color": "blue", "symbol": "✦", "time": "3 phút đọc",
+    "title": "Biến ý tưởng thành yêu cầu kiểm tra được",
+    "excerpt": "Chia việc thành bước nhỏ và mô tả cách xác nhận từng chức năng.",
+    "body": "<p>Một ý tưởng như “tạo trang quản lý công việc” quá rộng để kiểm tra trong một lần. Hãy chia thành các hành vi cụ thể và nêu đầu vào, kết quả mong đợi cùng trường hợp sai. Mỗi bước nhỏ giúp bạn hiểu thay đổi nào tạo ra kết quả nào.</p><h3>Ví dụ yêu cầu</h3><p>“Cho phép thêm việc bằng một ô nhập và nút Thêm. Nếu nội dung trống, hiển thị thông báo và không tạo việc. Danh sách phải dùng được bằng bàn phím.” Sau đó đề nghị AI nêu những tệp sẽ thay đổi và cách kiểm tra trước khi thực hiện.</p><h3>Lặp và đối chiếu</h3><p>Chạy ứng dụng, thử cả trường hợp đúng lẫn sai rồi mô tả lỗi quan sát được. Tránh đồng thời yêu cầu nhiều thay đổi không liên quan; sau mỗi bước, kiểm tra lại chức năng cũ để phát hiện hồi quy.</p><h3>Thực hành</h3><p>Chọn một tính năng, viết ba tiêu chí: trường hợp thành công, dữ liệu không hợp lệ và cách sử dụng bằng bàn phím. Dùng ba tiêu chí đó để tự kiểm tra bản mẫu.</p>"
+  },
+  {
+    "id": "hoc-vibe-coding-kiem-thu",
+    "kind": "lesson", "series": "Vibe Coding Căn Bản", "lessonOrder": 3,
+    "category": "Ứng dụng", "color": "blue", "symbol": "✦", "time": "3 phút đọc",
+    "title": "Kiểm thử trước khi chia sẻ",
+    "excerpt": "Phân biệt bản mẫu hoạt động trên máy với ứng dụng sẵn sàng cho người dùng khác.",
+    "body": "<p>Trước khi chia sẻ bản mẫu, hãy thử các luồng chính, trường hợp dữ liệu thiếu và thao tác lặp lại. Kiểm tra trên màn hình nhỏ, bằng bàn phím và với nội dung dài. Nếu có dữ liệu lưu trữ, thử tải lại trang và kiểm tra hành vi khi lưu thất bại.</p><h3>Bảo mật và dữ liệu</h3><p>Không đặt mật khẩu hoặc khóa API trong mã phía trình duyệt. Xác thực và kiểm tra quyền cần được thực hiện ở phía máy chủ nếu ứng dụng có dữ liệu riêng. Tránh dùng dữ liệu thật khi chưa có cơ chế bảo vệ phù hợp.</p><h3>Ghi lại giới hạn</h3><p>Đọc thay đổi do AI tạo, chạy kiểm thử phù hợp và ghi rõ những phần chưa hoàn thành. Một bản mẫu chỉ lưu trên trình duyệt của bạn không tự đồng bộ với người khác. Với ứng dụng quan trọng, cần kiểm tra bổ sung bởi người có chuyên môn trước khi triển khai.</p><h3>Thực hành</h3><p>Lập danh sách năm phép thử cho bản mẫu, thực hiện từng phép thử và ghi kết quả. Nêu một rủi ro còn mở thay vì tuyên bố ứng dụng đã hoàn toàn an toàn.</p>"
+  },
   {
     "id": "agentic-ai-la-gi",
     "category": "AI căn bản",
@@ -592,12 +717,30 @@
   }
 ];
     // ARTICLE_DATA_END
+    // VISIBILITY_DATA_START
+    const visibility = {"articles":["agentic-ai-la-gi"],"categories":[],"series":[]};
+    // VISIBILITY_DATA_END
 
     const articleList = document.getElementById("articles");
-    const filterContainer = document.querySelector(".filters");
+    const lessonList = document.getElementById("lessons");
+    const lessonFilters = document.getElementById("lesson-filters");
+    const visibleArticles = articles.filter(article => !visibility.articles.includes(article.id) &&
+      !visibility.categories.includes(article.category) &&
+      (article.kind !== "lesson" || !visibility.series.includes(article.series)));
+    const knowledgeArticles = visibleArticles.filter(article => article.kind !== "lesson");
+    const lessons = visibleArticles.filter(article => article.kind === "lesson").sort((a, b) =>
+      a.series.localeCompare(b.series, "vi") || a.lessonOrder - b.lessonOrder || a.id.localeCompare(b.id));
+    const seriesNames = [...new Set(lessons.map(lesson => lesson.series))];
+    const filterContainer = document.querySelector("#bai-viet .filters");
     const topicContainer = document.querySelector(".ticker-items");
+    filterContainer.querySelectorAll(".filter").forEach(button => {
+      if (visibility.categories.includes(button.dataset.filter)) button.remove();
+    });
+    topicContainer.querySelectorAll(".topic-link").forEach(button => {
+      if (visibility.categories.includes(button.dataset.topic)) button.remove();
+    });
     const existingTopics = new Set(Array.from(filterContainer.querySelectorAll(".filter"), button => button.dataset.filter));
-    for (const category of new Set(articles.map(article => article.category))) {
+    for (const category of new Set(knowledgeArticles.map(article => article.category))) {
       if (existingTopics.has(category)) continue;
       const filter = document.createElement("button");
       filter.className = "filter";
@@ -613,7 +756,43 @@
       topic.textContent = category;
       topicContainer.append(topic);
     }
+    document.getElementById("chu-de").hidden = topicContainer.children.length === 0;
     const filters = filterContainer.querySelectorAll(".filter");
+    const knowledgeMenu = document.getElementById("knowledge-menu");
+    const learningMenu = document.getElementById("learning-menu");
+    function addMenuLink(menu, label, parameter, page) {
+      const link = document.createElement("a");
+      link.textContent = label;
+      link.href = `index.html?${new URLSearchParams({ trang: page, [parameter]: label })}`;
+      menu.append(link);
+    }
+    filters.forEach(button => addMenuLink(knowledgeMenu, button.dataset.filter, "chu-de", "kien-thuc"));
+    for (const series of ["Tất cả", ...seriesNames]) {
+      addMenuLink(learningMenu, series, "series", "hoc");
+      const button = document.createElement("button");
+      button.className = "filter";
+      button.type = "button";
+      button.dataset.series = series;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = series;
+      lessonFilters.append(button);
+    }
+    const seriesFilters = lessonFilters.querySelectorAll(".filter");
+    document.addEventListener("click", event => {
+      document.querySelectorAll(".nav-menu[open]").forEach(menu => {
+        if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
+      });
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      document.querySelectorAll(".nav-menu[open]").forEach(menu => {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      });
+    });
+    document.querySelectorAll(".nav-menu").forEach(menu => menu.addEventListener("toggle", () => {
+      if (menu.open) document.querySelectorAll(".nav-menu").forEach(other => { if (other !== menu) other.open = false; });
+    }));
     const focusToggle = document.getElementById("focus-toggle");
     const themeToggle = document.getElementById("theme-toggle");
     const header = document.querySelector(".header");
@@ -621,8 +800,15 @@
     const searchParams = new URLSearchParams(location.search);
     const articleId = searchParams.get("bai-viet");
     const previewMode = searchParams.get("xem-truoc") === "1";
+    const listingPage = ["kien-thuc", "hoc"].includes(searchParams.get("trang")) ? searchParams.get("trang") : null;
     let previousScrollY = window.scrollY;
     if (articleId !== null) document.body.classList.add("reader-view");
+    else if (listingPage) {
+      document.body.classList.add("listing-view");
+      document.querySelector(".nav .active").classList.remove("active");
+      document.getElementById(listingPage === "kien-thuc" ? "bai-hoc" : "bai-viet").hidden = true;
+      document.title = `${listingPage === "kien-thuc" ? "Kiến thức" : "Học"} — Học Với Phineas`;
+    }
 
     function updateHeaderMetrics() {
       document.documentElement.style.setProperty("--header-height", `${header.getBoundingClientRect().height}px`);
@@ -707,42 +893,124 @@
       const artwork = article.image
         ? `<img class="card-image" src="${escapeHtml(article.image)}" alt="" loading="lazy">`
         : `<div class="card-art ${escapeHtml(article.color)}" aria-hidden="true"><span class="art-number">PHINEAS / ${String(index + 1).padStart(2, "0")}</span><span class="art-symbol">${escapeHtml(article.symbol)}</span><span class="art-sparkle">✦</span></div>`;
+      const label = article.kind === "lesson" ? `${article.series} (${lessonProgress(article)})` : article.category;
       card.innerHTML = `${artwork}
-        <div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(article.category)}</span><span>✦</span><span>${escapeHtml(article.time)}</span></div><h3><a href="?bai-viet=${encodeURIComponent(article.id)}">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.excerpt)}</p></div>`;
+        <div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(label)}</span><span>✦</span><span>${escapeHtml(article.time)}</span></div><h3><a href="?bai-viet=${encodeURIComponent(article.id)}">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.excerpt)}</p></div>`;
       return card;
     }
 
+    function lessonProgress(article) {
+      const inSeries = lessons.filter(item => item.series === article.series);
+      const index = inSeries.findIndex(item => item.id === article.id);
+      return index < 0 ? `${article.lessonOrder}/?` : `${index + 1}/${inSeries.length}`;
+    }
+
+    function renderListing(list, items, page, parameter, filter) {
+      list.replaceChildren();
+      const columns = listingPage ? 0 : getComputedStyle(list).gridTemplateColumns.split(/\s+/).length;
+      const capacity = columns * 2;
+      const hasMore = !listingPage && items.length > capacity;
+      const displayed = hasMore ? items.slice(0, capacity - 1) : items;
+      displayed.forEach((item, index) => list.append(createArticleCard(item, page === "hoc" ? index : knowledgeArticles.indexOf(item))));
+      if (hasMore) {
+        const link = document.createElement("a");
+        link.className = "more-card";
+        link.href = `index.html?${new URLSearchParams({ trang: page, [parameter]: filter })}`;
+        link.setAttribute("aria-label", page === "hoc" ? "Xem thêm bài học" : "Xem thêm bài viết");
+        link.innerHTML = '<span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span><strong>Xem thêm</strong>';
+        list.append(link);
+      }
+    }
+
     function renderArticles(category = "Tất cả") {
-      articleList.replaceChildren();
-      articles.forEach((article, index) => {
-        if (category === "Tất cả" || article.category === category) articleList.append(createArticleCard(article, index));
-      });
+      const visible = knowledgeArticles.filter(article => category === "Tất cả" || article.category === category);
+      renderListing(articleList, visible, "kien-thuc", "chu-de", category);
+      document.getElementById("article-empty").hidden = visible.length > 0;
       filters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === category)));
       if (articleId === null) history.replaceState({ ...history.state, category }, "");
     }
 
-    filters.forEach(button => button.addEventListener("click", () => renderArticles(button.dataset.filter)));
+    function renderLessons(series = "Tất cả") {
+      const visible = lessons.filter(lesson => series === "Tất cả" || lesson.series === series);
+      renderListing(lessonList, visible, "hoc", "series", series);
+      document.getElementById("lesson-empty").hidden = visible.length > 0;
+      seriesFilters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.series === series)));
+      if (articleId === null) history.replaceState({ ...history.state, series }, "");
+    }
+
+    if (articleId === null && !listingPage) {
+      const refreshPreviews = () => {
+        renderArticles(filterContainer.querySelector('.filter[aria-pressed="true"]').dataset.filter);
+        renderLessons(lessonFilters.querySelector('.filter[aria-pressed="true"]').dataset.series);
+      };
+      if ("ResizeObserver" in window) {
+        const widths = new WeakMap();
+        const observer = new ResizeObserver(entries => {
+          if (entries.some(entry => widths.get(entry.target) !== entry.contentRect.width)) {
+            entries.forEach(entry => widths.set(entry.target, entry.contentRect.width));
+            refreshPreviews();
+          }
+        });
+        observer.observe(articleList);
+        observer.observe(lessonList);
+      } else {
+        window.addEventListener("resize", () => requestAnimationFrame(refreshPreviews));
+      }
+    }
+
+    function updateFilterUrl(name, value) {
+      const url = new URL(location.href);
+      url.searchParams.set(name, value);
+      history.replaceState(history.state, "", url);
+    }
+
+    filters.forEach(button => button.addEventListener("click", () => {
+      renderArticles(button.dataset.filter);
+      updateFilterUrl("chu-de", button.dataset.filter);
+    }));
+    seriesFilters.forEach(button => button.addEventListener("click", () => {
+      renderLessons(button.dataset.series);
+      updateFilterUrl("series", button.dataset.series);
+    }));
     document.querySelectorAll(".topic-link").forEach(button => button.addEventListener("click", () => {
       renderArticles(button.dataset.topic);
+      updateFilterUrl("chu-de", button.dataset.topic);
       document.getElementById("bai-viet").scrollIntoView({ behavior: "smooth" });
     }));
 
     function rememberHomePosition(event) {
       if (!event.target.closest(".article-card a")) return;
-      const category = document.querySelector('.filter[aria-pressed="true"]').dataset.filter;
+      const category = filterContainer.querySelector('.filter[aria-pressed="true"]').dataset.filter;
+      const series = lessonFilters.querySelector('.filter[aria-pressed="true"]').dataset.series;
       try {
-        sessionStorage.setItem("phineas-home-position", JSON.stringify({ category, scrollY: window.scrollY }));
+        sessionStorage.setItem("phineas-home-position", JSON.stringify({ category, series, listingPage, scrollY: window.scrollY }));
       } catch (error) {
         console.warn("Không thể lưu vị trí trang chủ:", error);
       }
     }
     articleList.addEventListener("click", rememberHomePosition);
     articleList.addEventListener("auxclick", rememberHomePosition);
+    lessonList.addEventListener("click", rememberHomePosition);
+    lessonList.addEventListener("auxclick", rememberHomePosition);
 
     if (articleId !== null) {
       document.getElementById("trang-chu").hidden = true;
       document.getElementById("reader-page").hidden = false;
       document.querySelector(".nav .active").classList.remove("active");
+      try {
+        const position = JSON.parse(sessionStorage.getItem("phineas-home-position"));
+        if (position && ["kien-thuc", "hoc"].includes(position.listingPage)) {
+          const back = document.querySelector(".reader-back");
+          const parameter = position.listingPage === "hoc" ? "series" : "chu-de";
+          const filter = position.listingPage === "hoc" ? position.series : position.category;
+          back.href = `index.html?${new URLSearchParams({ trang: position.listingPage, [parameter]: filter })}#tro-lai`;
+          back.setAttribute("aria-label", position.listingPage === "hoc" ? "Trở lại danh sách bài học" : "Trở lại danh sách bài viết");
+          back.title = back.getAttribute("aria-label");
+          back.querySelector(".reader-label-text").textContent = position.listingPage === "hoc" ? "Tất cả bài học" : "Tất cả bài viết";
+        }
+      } catch (error) {
+        console.warn("Không thể đọc vị trí danh sách:", error);
+      }
       let article;
       if (previewMode) {
         try {
@@ -752,7 +1020,7 @@
           console.warn("Không thể đọc bản xem trước:", error);
         }
       } else {
-        article = articles.find(item => item.id === articleId);
+        article = visibleArticles.find(item => item.id === articleId);
       }
       if (article) {
         if (previewMode) {
@@ -761,9 +1029,9 @@
           notice.hidden = false;
         }
         document.title = `${article.title} — Học Với Phineas`;
-        document.getElementById("reader-tag").textContent = article.category;
+        document.getElementById("reader-tag").textContent = article.kind === "lesson" ? article.series : article.category;
         document.getElementById("reader-title").textContent = article.title;
-        document.getElementById("reader-meta").textContent = article.time;
+        document.getElementById("reader-meta").textContent = article.kind === "lesson" ? `Bài ${lessonProgress(article)} · ${article.time}` : article.time;
         document.getElementById("reader-intro").textContent = article.excerpt;
         if (article.image) {
           const image = document.getElementById("reader-image");
@@ -773,7 +1041,15 @@
         }
         document.getElementById("reader-body").innerHTML = article.body;
         addArticleIllustrations(article);
-        const related = articles.filter(item => item.id !== article.id && item.category === article.category).slice(0, 6);
+        const related = (article.kind === "lesson" ? lessons.filter(item => item.series === article.series) : knowledgeArticles.filter(item => item.category === article.category))
+          .filter(item => item.id !== article.id).slice(0, 6);
+        if (article.kind === "lesson") {
+          document.querySelector("#related .eyebrow").textContent = "Bài học cùng series";
+          document.querySelector(".related-more").href = `index.html?${new URLSearchParams({ trang: "hoc", series: article.series })}`;
+          document.getElementById("related-empty").textContent = "Chưa có bài học khác trong series.";
+        } else {
+          document.querySelector(".related-more").href = `index.html?${new URLSearchParams({ trang: "kien-thuc", "chu-de": article.category })}`;
+        }
         const relatedList = document.getElementById("related-articles");
         related.forEach(item => relatedList.append(createArticleCard(item, articles.indexOf(item))));
         document.getElementById("related-empty").hidden = related.length > 0;
@@ -814,10 +1090,12 @@
         } catch (error) {
           console.warn("Không thể khôi phục vị trí trang chủ:", error);
         }
-        history.replaceState(history.state, "", homePosition ? location.pathname : "index.html#bai-viet");
+        history.replaceState(history.state, "", homePosition ? location.pathname + location.search : "index.html#bai-viet");
       }
-      const category = homePosition?.category || history.state?.category;
+      const category = searchParams.get("chu-de") || homePosition?.category || history.state?.category;
+      const series = searchParams.get("series") || homePosition?.series || history.state?.series;
       renderArticles(Array.from(filters).some(button => button.dataset.filter === category) ? category : "Tất cả");
+      renderLessons(Array.from(seriesFilters).some(button => button.dataset.series === series) ? series : "Tất cả");
       if (homePosition && Number.isFinite(homePosition.scrollY)) {
         requestAnimationFrame(() => {
           document.documentElement.style.scrollBehavior = "auto";
@@ -825,7 +1103,9 @@
           document.documentElement.style.removeProperty("scroll-behavior");
         });
       } else if (location.hash === "#bai-viet") {
-        document.getElementById("bai-viet").scrollIntoView();
+        document.getElementById("bai-viet").scrollIntoView({ behavior: "instant" });
+      } else if (location.hash === "#bai-hoc") {
+        document.getElementById("bai-hoc").scrollIntoView({ behavior: "instant" });
       }
     }
   </script>

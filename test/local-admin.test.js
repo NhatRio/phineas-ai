@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { get } from "node:http";
 import { createLocalAdminServer } from "../scripts/local-admin.mjs";
-import { readArticles } from "../src/articles.js";
+import { readArticles, readVisibility } from "../src/articles.js";
 import { makePasswordHash } from "../src/auth.js";
 
 const password = "test-only-password-at-least-20-characters";
@@ -79,6 +79,33 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     assert.deepEqual(concurrent.map(response => response.status).sort(), [200, 409]);
     stored = readArticles(await readFile(htmlPath, "utf8"));
     assert.equal(stored[0].title, "Đã sửa");
+    const revision = await (await fetch(`${base}/admin/api/articles`)).json();
+    const lesson = { ...article, id: "hoc-local", kind: "lesson", series: "Series thử", lessonOrder: "2" };
+    const lessonPreview = await fetch(`${base}/admin/api/preview`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: base }, body: JSON.stringify({ article: lesson })
+    });
+    assert.equal((await lessonPreview.json()).article.series, "Series thử");
+    assert.equal((await post({ sha: revision.sha, originalId: null, article: lesson })).status, 200);
+    stored = readArticles(await readFile(htmlPath, "utf8"));
+    assert.equal(stored[0].kind, "lesson");
+    assert.equal(stored[0].series, "Series thử");
+    assert.equal(stored[0].lessonOrder, 2);
+    const beforeVisibility = await (await fetch(`${base}/admin/api/articles`)).json();
+    const visibilityInput = { sha: beforeVisibility.sha, type: "categories", value: "Dữ liệu", hidden: true };
+    const changeVisibility = (body, origin = base) => fetch(`${base}/admin/api/visibility`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: JSON.stringify(body)
+    });
+    assert.equal((await changeVisibility(visibilityInput, "https://attacker.example")).status, 403);
+    const changed = await changeVisibility(visibilityInput);
+    assert.equal(changed.status, 200);
+    assert.deepEqual(readVisibility(await readFile(htmlPath, "utf8")).categories, ["Dữ liệu"]);
+    assert.equal((await changeVisibility(visibilityInput)).status, 409);
+    const visibilitySha = (await changed.json()).sha;
+    const concurrentVisibility = await Promise.all([
+      changeVisibility({ sha: visibilitySha, type: "series", value: "Series thử", hidden: true }),
+      changeVisibility({ sha: visibilitySha, type: "articles", value: lesson.id, hidden: true })
+    ]);
+    assert.deepEqual(concurrentVisibility.map(response => response.status).sort(), [200, 409]);
     const currentHtml = await readFile(htmlPath, "utf8");
     const latest = await (await fetch(`${base}/admin/api/articles`)).json();
     await writeFile(htmlPath, `${currentHtml}\n`);

@@ -1,5 +1,5 @@
 import { AuthStore } from "./auth.js";
-import { imagePathPattern, prepareArticle, readArticles, writeArticles } from "./articles.js";
+import { imagePathPattern, prepareArticle, readArticles, readVisibility, updateVisibility, writeArticles } from "./articles.js";
 
 export { AuthStore };
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -89,6 +89,7 @@ function validDraft(input) {
       typeof input.idEdited !== "boolean" || !input.article || typeof input.article !== "object" || Array.isArray(input.article)) return false;
   const limits = { id: 80, title: 180, category: 50, excerpt: 500, minutes: 10, body: 50000, image: 200, imageAlt: 500 };
   return Object.entries(limits).every(([name, limit]) => typeof input.article[name] === "string" && input.article[name].length <= limit) &&
+    ["kind", "series", "lessonOrder"].every(name => input.article[name] === undefined || (typeof input.article[name] === "string" && input.article[name].length <= ({ kind: 10, series: 80, lessonOrder: 10 })[name])) &&
     typeof input.imageChoice === "string" && input.imageChoice.length <= 200 &&
     typeof input.imageDescription === "string" && input.imageDescription.length <= 500 &&
     typeof input.pendingCategory === "string" && input.pendingCategory.length <= 50;
@@ -157,15 +158,45 @@ async function saveArticle(request, env) {
   if (index < 0) articles.unshift(prepared.article);
   else articles[index] = prepared.article;
   const updated = writeArticles(file.html, articles);
+  const sha = await saveGithubHtml(env, file, updated, index < 0 ? "Thêm bài viết" : "Cập nhật bài viết");
+  return json({ sha, sanitized: prepared.sanitized });
+}
+
+async function saveGithubHtml(env, file, updated, message) {
   const bytes = new TextEncoder().encode(updated);
-  if (bytes.length > 950000) return json({ error: "Tệp HTML quá lớn để cập nhật qua GitHub." }, 400);
+  if (bytes.length > 950000) {
+    const error = new Error("Tệp HTML quá lớn để cập nhật qua GitHub.");
+    error.status = 400;
+    throw error;
+  }
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   const result = await githubRequest(githubConfig(env), env, {
     method: "PUT",
-    body: JSON.stringify({ message: index < 0 ? "Thêm bài viết" : "Cập nhật bài viết", content: btoa(binary), sha: file.sha, branch: env.GITHUB_BRANCH })
+    body: JSON.stringify({ message, content: btoa(binary), sha: file.sha, branch: env.GITHUB_BRANCH })
   });
-  return json({ sha: result.content.sha, sanitized: prepared.sanitized });
+  return result.content.sha;
+}
+
+async function saveVisibility(request, env) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
+  let input;
+  try {
+    input = await readJson(request);
+  } catch (error) {
+    return json({ error: `Dữ liệu không hợp lệ: ${error.message}` }, 400);
+  }
+  if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json({ error: "Thiếu phiên bản tệp." }, 400);
+  const file = await loadFile(env);
+  if (file.sha !== input.sha) return json({ error: "Tệp đã thay đổi trên GitHub. Hãy tải lại trước khi lưu để tránh ghi đè." }, 409);
+  let updated;
+  try {
+    updated = updateVisibility(file.html, input);
+  } catch (error) {
+    return json({ error: error.message }, 400);
+  }
+  const sha = updated === file.html ? file.sha : await saveGithubHtml(env, file, updated, "Cập nhật trạng thái hiển thị");
+  return json({ sha, visibility: readVisibility(updated) });
 }
 
 export default {
@@ -214,9 +245,13 @@ export default {
       if (url.pathname === "/admin/api/articles") {
         if (request.method === "GET") {
           const file = await loadFile(env);
-          return json({ sha: file.sha, articles: readArticles(file.html), draftScope: await draftScopeFor(identity) });
+          return json({ sha: file.sha, articles: readArticles(file.html), visibility: readVisibility(file.html), draftScope: await draftScopeFor(identity) });
         }
         if (request.method === "POST") return await saveArticle(request, env);
+        return json({ error: "Phương thức không được hỗ trợ." }, 405);
+      }
+      if (url.pathname === "/admin/api/visibility") {
+        if (request.method === "POST") return await saveVisibility(request, env);
         return json({ error: "Phương thức không được hỗ trợ." }, 405);
       }
       if (request.method !== "GET" || !["/admin/", "/admin/index.html", "/admin/app.js", ...loginAssets].includes(url.pathname)) {

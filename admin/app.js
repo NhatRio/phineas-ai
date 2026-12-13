@@ -15,6 +15,9 @@ const refresh = document.getElementById("refresh");
 const heading = document.getElementById("editor-heading");
 const bodyField = document.getElementById("body");
 const search = document.getElementById("article-search");
+const categoryFilter = document.getElementById("filter-category");
+const seriesFilter = document.getElementById("filter-series");
+const visibilityFilter = document.getElementById("filter-visibility");
 const noResults = document.getElementById("no-results");
 const draftLabel = document.getElementById("draft-label");
 const themeToggle = document.getElementById("theme-toggle");
@@ -25,6 +28,7 @@ const imagePreview = document.getElementById("image-preview");
 const imageStatus = document.getElementById("image-status");
 const imageUpload = document.getElementById("image-upload");
 const previewButton = document.getElementById("preview");
+const visibilityManager = document.getElementById("visibility-manager");
 const field = name => form.elements.namedItem(name);
 const listColors = {
   "AI căn bản": "ai",
@@ -34,6 +38,7 @@ const listColors = {
 };
 
 let articles = [];
+let visibilityState = null;
 let sha = null;
 let originalId = null;
 let dirty = false;
@@ -119,7 +124,7 @@ function removeLocalDraft(id) {
 
 function draftSnapshot() {
   const article = {};
-  for (const name of ["id", "title", "category", "excerpt", "minutes", "body", "image", "imageAlt"]) article[name] = field(name).value;
+  for (const name of ["id", "title", "category", "kind", "series", "lessonOrder", "excerpt", "minutes", "body", "image", "imageAlt"]) article[name] = field(name).value;
   return { ...currentDraft, originalId, baseSha: editSha, idEdited, article, imageChoice: imageChoice.value, imageDescription: imageDescription.value, pendingCategory: document.getElementById("new-category").value, updatedAt: new Date().toISOString(), unsynced: !localStorageMode };
 }
 
@@ -335,6 +340,25 @@ function addCategoryOption(category) {
   return option.value;
 }
 
+function updateLessonFields() {
+  const isLesson = field("kind").value === "lesson";
+  heading.textContent = originalId ? (isLesson ? "Chỉnh sửa bài học" : "Chỉnh sửa bài viết") : (isLesson ? "Bài học mới" : "Bài viết mới");
+  for (const name of ["series", "lessonOrder"]) {
+    field(name).disabled = !isLesson;
+    document.getElementById(name === "series" ? "series-field" : "lesson-order-field").hidden = !isLesson;
+  }
+}
+
+function updateSeriesOptions() {
+  const options = document.getElementById("series-options");
+  options.replaceChildren();
+  for (const name of new Set(articles.filter(article => article.kind === "lesson").map(article => article.series))) {
+    options.append(new Option(name, name));
+  }
+}
+
+field("kind").addEventListener("change", updateLessonFields);
+
 document.getElementById("add-category").addEventListener("click", () => {
   const input = document.getElementById("new-category");
   const category = input.value.trim();
@@ -402,6 +426,8 @@ function setBusy(isBusy) {
   backToLibrary.disabled = isBusy;
   form.inert = isBusy;
   list.inert = isBusy;
+  visibilityManager.inert = isBusy || !sha;
+  [categoryFilter, seriesFilter, visibilityFilter].forEach(select => { select.disabled = isBusy || !sha; });
 }
 
 async function api(options, path = "/admin/api/articles") {
@@ -482,12 +508,40 @@ document.getElementById("logout").addEventListener("click", async () => {
   }
 });
 
+function visibilityReasons(article) {
+  if (!visibilityState) return [];
+  const reasons = [];
+  if (visibilityState.articles.includes(article.id)) reasons.push("Đã ẩn riêng");
+  if (visibilityState.categories.includes(article.category)) reasons.push("Ẩn do chủ đề");
+  if (article.kind === "lesson" && visibilityState.series.includes(article.series)) reasons.push("Ẩn do series");
+  return reasons;
+}
+
+function updateLibraryFilters() {
+  const filters = [
+    { select: categoryFilter, label: "Tất cả chủ đề", values: articles.map(article => article.category) },
+    { select: seriesFilter, label: "Tất cả series", values: articles.filter(article => article.kind === "lesson").map(article => article.series) }
+  ];
+  for (const { select, label, values } of filters) {
+    const selected = select.value;
+    const options = [...new Set(values)].sort((a, b) => a.localeCompare(b, "vi"));
+    select.replaceChildren(new Option(label, ""), ...options.map(value => new Option(value, value)));
+    select.value = options.includes(selected) ? selected : "";
+  }
+}
+
 function renderList() {
   list.replaceChildren();
   const query = search.value.trim().toLocaleLowerCase("vi");
-  const visible = articles.filter(article => `${article.title} ${article.category}`.toLocaleLowerCase("vi").includes(query));
+  const visible = articles.filter(article => {
+    const hidden = visibilityReasons(article).length > 0;
+    return `${article.title} ${article.category} ${article.series || ""}`.toLocaleLowerCase("vi").includes(query) &&
+      (!categoryFilter.value || article.category === categoryFilter.value) &&
+      (!seriesFilter.value || (article.kind === "lesson" && article.series === seriesFilter.value)) &&
+      (!visibilityFilter.value || (visibilityFilter.value === "hidden" ? hidden : !hidden));
+  });
   document.getElementById("article-count").textContent = sha ? String(articles.length).padStart(2, "0") : "—";
-  document.getElementById("list-count").textContent = sha ? articles.length : "—";
+  document.getElementById("list-count").textContent = sha ? visible.length : "—";
   noResults.hidden = !sha || visible.length > 0;
   for (const article of visible) {
     const item = document.createElement("li");
@@ -498,11 +552,12 @@ function renderList() {
     const excerpt = document.createElement("span");
     const meta = document.createElement("span");
     button.type = "button";
+    button.className = "article-open";
     icon.className = `list-icon list-${listColors[article.category] || "ai"}`;
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = article.symbol;
     category.className = "card-category";
-    category.textContent = article.category;
+    category.textContent = article.kind === "lesson" ? `Bài học · ${article.series}` : article.category;
     title.className = "card-title";
     title.textContent = article.title;
     excerpt.className = "card-excerpt";
@@ -510,9 +565,73 @@ function renderList() {
     meta.className = "card-meta";
     meta.textContent = `${article.time}  ·  Chỉnh sửa ↗`;
     button.append(icon, category, title, excerpt, meta);
+    if (visibilityState) {
+      const reasons = visibilityReasons(article);
+      if (reasons.length) {
+        const visibilityLabel = document.createElement("span");
+        visibilityLabel.className = "visibility-status";
+        visibilityLabel.textContent = reasons.join(" · ");
+        button.insertBefore(visibilityLabel, meta);
+      }
+    }
     button.addEventListener("click", () => navigateToArticle(article));
     item.append(button);
+    if (visibilityState) item.append(visibilityButton("articles", article.id, visibilityState.articles.includes(article.id), article.kind === "lesson" ? `bài học ${article.title}` : `bài viết ${article.title}`));
     list.append(item);
+  }
+}
+
+function visibilityButton(type, value, hidden, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "visibility-toggle";
+  button.textContent = hidden ? "Hiện" : "Ẩn";
+  button.setAttribute("aria-label", `${hidden ? "Hiện" : "Ẩn"} ${label}`);
+  button.disabled = !sha;
+  button.addEventListener("click", () => { void changeVisibility(type, value, !hidden); });
+  return button;
+}
+
+function renderVisibility() {
+  const groups = [
+    { type: "categories", target: document.getElementById("visibility-categories"), label: "chủ đề", values: [...new Set([...Object.keys(listColors), ...articles.map(article => article.category), ...visibilityState.categories])] },
+    { type: "series", target: document.getElementById("visibility-series"), label: "series", values: [...new Set([...articles.filter(article => article.kind === "lesson").map(article => article.series), ...visibilityState.series])] }
+  ];
+  for (const group of groups) {
+    group.target.replaceChildren();
+    if (!group.values.length) {
+      const empty = document.createElement("p");
+      empty.className = "hint";
+      empty.textContent = "Chưa có nội dung.";
+      group.target.append(empty);
+    }
+    for (const value of group.values.sort((a, b) => a.localeCompare(b, "vi"))) {
+      const row = document.createElement("div");
+      row.className = "visibility-row";
+      const name = document.createElement("span");
+      const hidden = visibilityState[group.type].includes(value);
+      name.textContent = `${value}${hidden ? " · Đã ẩn" : ""}`;
+      row.append(name, visibilityButton(group.type, value, hidden, `${group.label} ${value}`));
+      group.target.append(row);
+    }
+  }
+}
+
+async function changeVisibility(type, value, hidden) {
+  if (busy || !sha) return;
+  setBusy(true);
+  message("Đang cập nhật trạng thái hiển thị…");
+  try {
+    const result = await api({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sha, type, value, hidden }) }, "/admin/api/visibility");
+    sha = result.sha;
+    visibilityState = result.visibility;
+    renderList();
+    renderVisibility();
+    message(localStorageMode ? "Đã cập nhật trên máy. Tải lại website để xem." : "Đã lưu vào GitHub. Website cập nhật sau khi Cloudflare triển khai.", "success", "Đã cập nhật hiển thị");
+  } catch (error) {
+    message(`Không cập nhật được trạng thái hiển thị: ${error.message} Hãy tải lại danh sách trước khi thử lại.`, "error");
+  } finally {
+    setBusy(false);
   }
 }
 
@@ -556,12 +675,18 @@ async function openArticle(article = null, recovered = null) {
   if (article) {
     for (const name of ["title", "id", "category", "excerpt", "body"]) field(name).value = article[name];
     field("minutes").value = parseInt(article.time, 10);
+    field("kind").value = article.kind || "article";
+    field("series").value = article.series || "";
+    field("lessonOrder").value = article.lessonOrder || "";
   } else {
     field("body").value = "<p>Nội dung bài viết...</p>\n\n<h3>Tiêu đề mục</h3>\n<p>Nội dung tiếp theo...</p>";
   }
   if (recovered) {
     for (const name of ["title", "id", "excerpt", "minutes", "body", "image", "imageAlt"]) field(name).value = recovered.article[name];
     field("category").value = addCategoryOption(recovered.article.category);
+    field("kind").value = recovered.article.kind || "article";
+    field("series").value = recovered.article.series || "";
+    field("lessonOrder").value = recovered.article.lessonOrder || "";
     imageChoice.value = recovered.imageChoice || "";
     imageDescription.value = recovered.imageDescription || "";
     document.getElementById("new-category").value = recovered.pendingCategory || "";
@@ -571,6 +696,7 @@ async function openArticle(article = null, recovered = null) {
     updateDraftLabel(recovered.unsynced ? "Đã khôi phục nháp trên máy · chưa đồng bộ" : "Đã khôi phục bản nháp");
     if (!localStorageMode && recovered.unsynced) draftTimer = setTimeout(() => { void syncDraft(); }, 1200);
   }
+  updateLessonFields();
   document.getElementById("editor-status").textContent = "";
   if (recovered && !sha) message("Không tải được thư viện bài viết. Bạn vẫn có thể sao chép hoặc tiếp tục sửa bản nháp; hãy kết nối lại trước khi lưu bài.", "error");
   else if (recovered && recovered.baseSha !== sha) message("Tệp bài viết đã thay đổi từ khi tạo bản nháp. Hãy sao chép nội dung và kiểm tra phiên bản mới trước khi lưu.", "error");
@@ -680,9 +806,13 @@ async function loadArticles() {
   setBusy(true);
   try {
     const data = await api();
+    if (!data.visibility || !["articles", "categories", "series"].every(key => Array.isArray(data.visibility[key]))) throw new Error("Không tải được trạng thái hiển thị.");
     articles = data.articles;
     sha = data.sha;
+    visibilityState = data.visibility;
+    updateLibraryFilters();
     for (const article of articles) addCategoryOption(article.category);
+    updateSeriesOptions();
     localStorageMode = data.storage === "local";
     draftScope = localStorageMode ? "local" : (data.draftScope || "");
     imageManager.hidden = !localStorageMode;
@@ -702,6 +832,7 @@ async function loadArticles() {
     document.getElementById("storage-description").textContent = localStorageMode ? "Bài viết được lưu trực tiếp vào index.html trên máy." : "Bài viết được lưu trong kho mã nguồn của bạn.";
     document.getElementById("storage-footer").textContent = localStorageMode ? "Bài viết sẽ được lưu vào index.html trên máy; tải lại website để xem." : "Bài viết sẽ được lưu vào GitHub và hiển thị sau khi Cloudflare triển khai xong.";
     renderList();
+    renderVisibility();
     message(`Đã tải ${articles.length} bài viết ${localStorageMode ? "từ máy" : "từ GitHub"}.`);
   } catch (error) {
     sha = null;
@@ -727,6 +858,7 @@ refresh.addEventListener("click", async () => {
   if (sha) await loadDrafts();
 });
 search.addEventListener("input", renderList);
+[categoryFilter, seriesFilter, visibilityFilter].forEach(select => select.addEventListener("change", renderList));
 imageChoice.addEventListener("change", () => { updateImagePreview(); markDirty(); });
 imageDescription.addEventListener("input", markDirty);
 document.getElementById("upload-image").addEventListener("click", async () => {
@@ -952,7 +1084,7 @@ async function saveCurrentArticle() {
       history.replaceState(null, "", libraryUrl());
       showLibrary();
       renderDrafts();
-      message(`${localStorageMode ? "Đã lưu vào index.html trên máy. Tải lại website để xem." : "Đã lưu vào GitHub. Cloudflare cần hoàn tất triển khai trước khi website cập nhật."}${result.sanitized ? " Một số thẻ hoặc thuộc tính không được hỗ trợ đã bị loại bỏ." : ""}${draftWarning}`, "success");
+      message(`${localStorageMode ? "Đã lưu vào index.html trên máy. Tải lại website để xem." : "Đã lưu vào GitHub. Cloudflare cần hoàn tất triển khai trước khi website cập nhật."}${result.sanitized ? " Một số thẻ hoặc thuộc tính không được hỗ trợ đã bị loại bỏ." : ""}${draftWarning}`, "success", article.kind === "lesson" ? "Đã lưu bài học" : "Đã lưu bài viết");
     } else message(`${localStorageMode ? "Đã lưu trên máy" : "Đã lưu vào GitHub"} nhưng không tải lại được danh sách. Hãy quay lại thư viện và bấm Tải lại; không lưu lại bài này.${draftWarning}`, "error");
     return true;
   } catch (error) {
