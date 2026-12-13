@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="510" viewBox="0 0 680 255" role="img">
+<title>AI technology banner</title>
+<desc>A glowing AI sphere with orbital rings and labels DATA, ROBOTICS, AUTOMATION and AGENT. Animation plays once.</desc>
+<style>
+  svg *{transform-box:fill-box;transform-origin:center}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes halo{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  .halo{animation:halo 1.2s ease-out .2s both}
+  .draw{stroke-dasharray:1;animation:draw 1.4s ease-in-out both}
+  .r1{animation-delay:.9s}.r2{animation-delay:1.1s}.r3{animation-delay:1.3s;animation-duration:1.2s}
+  .l1{animation-delay:1.7s;animation-duration:.8s}.l2{animation-delay:1.85s;animation-duration:.8s}
+  .l3{animation-delay:2s;animation-duration:.8s}.l4{animation-delay:2.15s;animation-duration:.8s}
+  .arc{animation:fade .7s ease 2.2s both}
+  .net{animation:fade .8s ease 2.6s both}
+  .dots{animation:fade .8s ease 3s both}
+  @media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+<defs>
+<clipPath id="round"><rect width="680" height="255" rx="44"/></clipPath>
+<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7B6CFF" stop-opacity="0.45"/><stop offset="0.6" stop-color="#6D9BFF" stop-opacity="0.15"/><stop offset="1" stop-color="#6D9BFF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E7BFF" stop-opacity="0"/><stop offset="0.5" stop-color="#6A74FF" stop-opacity="0.9"/><stop offset="1" stop-color="#4CC3FF" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#round)">
+<g stroke="#6A74FF" stroke-width="0.6" fill="none" opacity="0.5">
+<line class="draw l1" pathLength="1" x1="340" y1="128" x2="170" y2="66"/>
+<line class="draw l2" pathLength="1" x1="340" y1="128" x2="510" y2="66"/>
+<line class="draw l3" pathLength="1" x1="340" y1="128" x2="180" y2="186"/>
+<line class="draw l4" pathLength="1" x1="340" y1="128" x2="510" y2="186"/>
+<g class="net"><line x1="170" y1="66" x2="180" y2="186" stroke-dasharray="2 4"/><line x1="510" y1="66" x2="510" y2="186" stroke-dasharray="2 4"/></g>
+</g>
+<g class="net" fill="#6A74FF"><circle cx="255" cy="97" r="2.5" opacity="0.7"/><circle cx="425" cy="97" r="2.5" opacity="0.7"/><circle cx="260" cy="157" r="2.5" opacity="0.7"/><circle cx="425" cy="157" r="2.5" opacity="0.7"/><circle cx="175" cy="126" r="2" opacity="0.5"/><circle cx="510" cy="126" r="2" opacity="0.5"/></g>
+
+<circle class="halo" cx="340" cy="128" r="100" fill="url(#halo)"/>
+
+<g fill="none" stroke="url(#ring)">
+<g transform="rotate(-10 340 128)"><ellipse class="draw r1" pathLength="1" cx="340" cy="128" rx="175" ry="46" stroke-width="1"/></g>
+<g transform="rotate(14 340 128)"><ellipse class="draw r2" pathLength="1" cx="340" cy="128" rx="130" ry="34" stroke-width="1.2"/></g>
+<circle class="draw r3" pathLength="1" cx="340" cy="128" r="66" stroke-width="0.8" stroke="#8E7BFF" stroke-opacity="0.45"/>
+</g>
+
+<g class="arc" fill="none" stroke="#6A74FF" stroke-linecap="round">
+<path d="M165 128 A175 46 0 0 0 515 128" stroke-width="1.4" transform="rotate(-10 340 128)" stroke-opacity="0.8"/>
+<path d="M210 128 A130 34 0 0 0 470 128" stroke-width="1.6" transform="rotate(14 340 128)" stroke="#4CC3FF" stroke-opacity="0.85"/>
+</g>
+<g class="dots"><circle cx="500" cy="95" r="4" fill="#4CC3FF"/><circle cx="500" cy="95" r="8" fill="#4CC3FF" opacity="0.25"/><circle cx="190" cy="160" r="3.5" fill="#8E7BFF"/><circle cx="190" cy="160" r="7" fill="#8E7BFF" opacity="0.25"/></g>
+
+
+</g>
+</svg>

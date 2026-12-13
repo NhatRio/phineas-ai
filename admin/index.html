@@ -63,6 +63,13 @@
             <section aria-labelledby="visibility-series-title"><h3 id="visibility-series-title">Series</h3><div id="visibility-series"></div></section>
           </div>
         </details>
+        <details class="visibility-manager" id="homepage-manager">
+          <summary>Chọn bài viết cho trang chủ</summary>
+          <p class="hint">Chọn tối đa 5 bài viết kiến thức. Bài đã chọn được ưu tiên; các vị trí còn lại lấy bài mới nhất. Bài đang ẩn sẽ không hiển thị và được thay bằng bài khác.</p>
+          <p id="homepage-count" class="hint" role="status"></p>
+          <div id="homepage-list" class="homepage-list" role="group" aria-label="Chọn bài viết cho trang chủ"></div>
+          <button id="save-homepage" class="primary" type="button">Lưu lựa chọn</button>
+        </details>
         <div class="library-tools"><div><p class="sidebar-kicker">THƯ VIỆN</p><h3>Tất cả bài viết <span id="list-count" class="count-badge">—</span></h3></div><label class="search-box" for="article-search"><span aria-hidden="true">⌕</span><input id="article-search" type="search" aria-label="Tìm trong bài viết" placeholder="Tìm trong bài viết..." autocomplete="off"></label><button id="refresh" class="refresh-button" type="button" title="Tải lại bài viết" aria-label="Tải lại bài viết">↻</button><button id="new-article-library" class="primary" type="button">Tạo bài viết <span aria-hidden="true">↗</span></button></div>
         <div class="library-filters" role="group" aria-label="Lọc bài viết">
           <label>Chủ đề<select id="filter-category"><option value="">Tất cả chủ đề</option></select></label>
@@ -84,6 +91,7 @@
             <label class="wide">Tiêu đề <span class="required">*</span><input name="title" maxlength="180" required placeholder="Ví dụ: AI có thể giúp gì cho công việc?"></label>
             <label>Đường dẫn <span class="required">*</span><input name="id" maxlength="80" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="vi-du-bai-viet"><small>Chữ thường không dấu, số và dấu gạch ngang. Không thể đổi sau khi lưu.</small></label>
             <label>Loại nội dung <span class="required">*</span><select name="kind"><option value="article">Bài viết kiến thức</option><option value="lesson">Bài học</option></select></label>
+            <p class="hint wide">Thời điểm phát hành được ghi tự động khi lưu bài mới và không thay đổi khi chỉnh sửa.</p>
             <label id="series-field" hidden>Series <span class="required">*</span><input name="series" maxlength="80" list="series-options" placeholder="Chọn hoặc nhập tên series" required disabled><datalist id="series-options"></datalist><small>Nhập tên mới để tạo series khi lưu bài học.</small></label>
             <label id="lesson-order-field" hidden>Thứ tự bài học <span class="required">*</span><input name="lessonOrder" type="number" min="1" max="9999" step="1" required disabled><small>Bài học được sắp xếp theo số thứ tự tăng dần.</small></label>
             <div><label for="category">Chủ đề <span class="required">*</span></label><select id="category" name="category" required><option>AI căn bản</option><option>Dữ liệu</option><option>Doanh nghiệp</option><option>Ứng dụng</option></select><details class="add-topic"><summary>+ Thêm chủ đề</summary><label for="new-category">Tên chủ đề mới</label><div class="topic-input"><input id="new-category" maxlength="50" placeholder="Ví dụ: Kỹ thuật dữ liệu"><button id="add-category" type="button" class="preview-button">Thêm</button></div><p id="category-status" class="hint" role="status"></p></details></div>

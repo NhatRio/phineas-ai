@@ -25,14 +25,19 @@ Không còn yêu cầu Cloudflare Access. Nếu đã cấu hình ứng dụng Ac
 
 ## Sử dụng
 
-- Trang chủ hiển thị tối đa hai hàng cho mỗi danh sách. Khi còn nội dung, thẻ cuối **Xem thêm** mở trang Kiến thức hoặc Học với bộ lọc hiện tại; số thẻ tự điều chỉnh theo độ rộng màn hình.
+- Menu thu gọn tự ẩn khi cuộn xuống và hiện lại khi cuộn lên hoặc về đầu trang. Nút đổi giao diện sáng/tối xuất hiện trên các trang công khai; lựa chọn được dùng chung.
+- Hình minh họa đầu trang dùng tệp `images/ai_technology_banner.svg` trên màn hình lớn, với nền banner được mở rộng bằng CSS; điện thoại dùng SVG nội tuyến có bố cục riêng. Banner đổi màu theo giao diện; hiệu ứng xuất hiện chạy một lần và được tắt nếu trình duyệt yêu cầu giảm chuyển động.
+- Các nút trên banner dẫn tới các chủ đề kiến thức AI căn bản, Dữ liệu, Robot, Tự động hóa và Tác nhân AI.
+- Trang chủ hiển thị tối đa 5 bài viết kiến thức: ưu tiên các bài được chọn trong quản trị, sau đó bổ sung theo thời điểm phát hành mới nhất. Bài chưa có thời điểm được chọn ngẫu nhiên sau các bài đã có thời điểm. Bài đang ẩn không xuất hiện. Dùng nút **Kiến thức** hoặc **Bài học** để mở danh sách đầy đủ.
+- Trong quản trị, mở **Chọn bài viết cho trang chủ**, chọn tối đa 5 bài kiến thức rồi lưu. Có thể bỏ chọn để tự động bổ sung bài mới nhất. Thời điểm phát hành được ghi khi lưu bài mới và giữ nguyên khi chỉnh sửa; thời điểm của các bài cũ được tạo ngẫu nhiên trong 5 ngày trước lần cập nhật này nên chỉ mang tính ước lệ.
 - Menu **Kiến thức** mở danh sách chủ đề; chọn **Tất cả** hoặc một chủ đề để đến trang Kiến thức với bộ lọc tương ứng. Menu **Học** đưa đến trang Học và lọc theo series.
+- Trong trang Kiến thức và Bài học, chọn biểu tượng tìm kiếm và nhấn Enter để lọc theo từ khóa trong tiêu đề. Sau khi tìm, chọn biểu tượng × để xóa từ khóa và đóng ô tìm kiếm; bộ lọc chủ đề hoặc series được giữ lại. Tìm kiếm không phân biệt chữ hoa hay dấu tiếng Việt; đây không phải tìm kiếm ngữ nghĩa.
 - Có bốn series khởi đầu: Claude Căn Bản, Agentic AI Căn Bản, Xử Lý Dữ Liệu Căn Bản và Vibe Coding Căn Bản; mỗi series có ba bài học. Bài học và bài viết kiến thức được hiển thị trong hai danh sách riêng.
 - Để tạo bài học, chọn **Tạo bài viết**, đặt **Loại nội dung** là **Bài học**, chọn hoặc nhập tên series và nhập thứ tự từ 1 đến 9999. Một series mới xuất hiện sau khi lưu bài học đầu tiên. Bài được sắp xếp theo thứ tự tăng dần; nếu trùng thứ tự, đường dẫn quyết định thứ tự hiển thị. Nhãn `1/3` là vị trí trong các bài hiện có, không nhất thiết bằng số thứ tự đã nhập.
 - Trong thư viện quản trị, dùng nút **Ẩn/Hiện** trên từng thẻ hoặc mở **Quản lý hiển thị chủ đề và series**. Nội dung bị ẩn không xuất hiện trong danh sách, menu, bài liên quan hay trang đọc trực tiếp. Ẩn chủ đề cũng ẩn các bài học thuộc chủ đề; ẩn series ẩn bài học thuộc series. Trạng thái ẩn riêng được giữ khi bật lại nhóm. Bản xem trước trong quản trị vẫn dùng được.
 - Trong **Tất cả bài viết**, có thể kết hợp tìm kiếm với các bộ lọc chủ đề, series và trạng thái hiển thị. Trạng thái **Đang ẩn** bao gồm cả bài bị ẩn riêng hoặc do chủ đề, series; bộ lọc series chỉ chọn bài học thuộc series đó.
 - Ẩn chỉ thay đổi giao diện công khai, không xóa hoặc bảo mật dữ liệu: nội dung vẫn nằm trong mã nguồn và lịch sử kho. Không dùng chức năng này để bảo vệ thông tin nhạy cảm. Thay đổi trạng thái được lưu vào `index.html`; trên Cloudflare cần chờ triển khai, còn local cần tải lại website. Vì tệp thay đổi, bản nháp được tạo trước đó có thể cần kiểm tra và sao chép nội dung trước khi lưu.
-- Khi quay lại từ bài viết bằng nút mũi tên, danh sách trước đó khôi phục vị trí và bộ lọc đã chọn trong cùng thẻ trình duyệt. Nếu không có vị trí đã lưu, trang mở danh sách bài viết trên trang chủ.
+- Khi quay lại từ bài viết bằng nút mũi tên, danh sách trước đó khôi phục vị trí, bộ lọc và từ khóa tìm kiếm trong cùng thẻ trình duyệt. Nếu không có vị trí đã lưu, trang mở danh sách bài viết trên trang chủ.
 - Cuối bài viết có tối đa sáu bài viết cùng chủ đề; cuối bài học có tối đa sáu bài học khác trong cùng series, theo thứ tự bài học. Nút **Xem thêm** mở trang danh sách tương ứng.
 - Trang đọc tạo hai hình minh họa SVG theo chủ đề của bài từ các mục nội dung; hình được vẽ ngay trong trình duyệt, không cần dịch vụ ảnh bên ngoài.
 - Chế độ tập trung chỉ cho cuộn đến cuối bài, tạm ẩn bài viết liên quan và chân trang; tắt chế độ để xem lại.
@@ -65,7 +70,7 @@ Chế độ này không cần Cloudflare hay GitHub, yêu cầu đăng nhập b�
 
 Bản nháp local chỉ lưu trong trình duyệt trên máy này, không được commit và không đồng bộ với bản nháp Cloudflare. Bài đã lưu vào `index.html` vẫn đi theo commit như bình thường.
 
-Khi tạo hoặc sửa bài trong admin local, dùng **Thư viện hình ảnh** để tải ảnh PNG, JPG/JPEG, GIF hoặc WebP (tối đa 5 MB mỗi ảnh). Chọn ảnh, nhập mô tả, rồi chọn **Dùng làm ảnh bìa** hoặc đặt con trỏ trong nội dung và chọn **Chèn vào nội dung**; sau đó lưu bài. Có thể chọn lại ảnh đã tải hoặc bỏ ảnh bìa. Hai minh họa SVG tự động vẫn xuất hiện cùng ảnh bạn thêm.
+Khi tạo hoặc sửa bài trong admin local, dùng **Thư viện hình ảnh** để tải ảnh PNG, JPG/JPEG, GIF hoặc WebP (tối đa 5 MB mỗi ảnh). Chọn ảnh, nhập mô tả, rồi chọn **Dùng làm ảnh bìa** hoặc đặt con trỏ trong nội dung và chọn **Chèn vào nội dung**; sau đó lưu bài. Ảnh bìa hiển thị trong trang đọc, không hiển thị trên thẻ bài viết. Có thể chọn lại ảnh đã tải hoặc bỏ ảnh bìa. Hai minh họa SVG tự động vẫn xuất hiện cùng ảnh bạn thêm.
 
 Ảnh được lưu ngay trong `images`, kể cả khi chưa lưu bài; việc bỏ ảnh bìa không xóa tệp. Nếu cần xóa ảnh, kiểm tra nó không còn được bài nào sử dụng rồi xóa tệp trong VS Code. Commit cả `index.html` và các tệp ảnh mới để Cloudflare triển khai đầy đủ. Trang admin trên Cloudflare chưa hỗ trợ tải ảnh lên: việc tải và chọn ảnh thực hiện trong admin local.
 

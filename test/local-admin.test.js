@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { get } from "node:http";
 import { createLocalAdminServer } from "../scripts/local-admin.mjs";
-import { readArticles, readVisibility } from "../src/articles.js";
+import { readArticles, readHomepageSelection, readVisibility } from "../src/articles.js";
 import { makePasswordHash } from "../src/auth.js";
 
 const password = "test-only-password-at-least-20-characters";
@@ -60,11 +60,15 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     assert.equal(previewResult.sanitized, true);
     assert.equal((await (await fetch(`${base}/admin/api/articles`)).json()).sha, loaded.sha);
     assert.equal((await fetch(`${base}/`)).headers.get("x-frame-options"), "DENY");
+    const heroImage = await fetch(`${base}/images/ai_technology_banner.svg`);
+    assert.equal(heroImage.status, 200);
+    assert.match(heroImage.headers.get("content-type"), /^image\/svg\+xml/);
     const input = { sha: loaded.sha, originalId: null, article };
     assert.equal((await post(input, "https://attacker.example")).status, 403);
     assert.equal((await fetch(`${base}/admin/api/articles`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input)
     })).status, 403);
+    const beforeCreate = Date.now();
     const createdResponse = await post(input);
     assert.equal(createdResponse.status, 200);
     const created = await createdResponse.json();
@@ -72,6 +76,8 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     let stored = readArticles(await readFile(htmlPath, "utf8"));
     assert.equal(stored[0].id, article.id);
     assert.equal(stored[0].body, "<p>Nội dung</p>");
+    const publishedAt = stored[0].publishedAt;
+    assert.ok(Date.parse(publishedAt) >= beforeCreate && Date.parse(publishedAt) <= Date.now());
     assert.equal((await post(input)).status, 409);
     assert.equal((await post({ ...input, sha: created.sha })).status, 409);
     const edit = { sha: created.sha, originalId: article.id, article: { ...article, title: "Đã sửa", body: "<p>Đã sửa</p>" } };
@@ -79,6 +85,7 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     assert.deepEqual(concurrent.map(response => response.status).sort(), [200, 409]);
     stored = readArticles(await readFile(htmlPath, "utf8"));
     assert.equal(stored[0].title, "Đã sửa");
+    assert.equal(stored[0].publishedAt, publishedAt);
     const revision = await (await fetch(`${base}/admin/api/articles`)).json();
     const lesson = { ...article, id: "hoc-local", kind: "lesson", series: "Series thử", lessonOrder: "2" };
     const lessonPreview = await fetch(`${base}/admin/api/preview`, {
@@ -90,6 +97,19 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     assert.equal(stored[0].kind, "lesson");
     assert.equal(stored[0].series, "Series thử");
     assert.equal(stored[0].lessonOrder, 2);
+    const homepageRevision = await (await fetch(`${base}/admin/api/articles`)).json();
+    const saveHomepage = (body, origin = base) => fetch(`${base}/admin/api/homepage`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: JSON.stringify(body)
+    });
+    const homepageInput = { sha: homepageRevision.sha, selected: [article.id] };
+    assert.equal((await saveHomepage(homepageInput, "https://attacker.example")).status, 403);
+    assert.equal((await saveHomepage({ ...homepageInput, selected: [lesson.id] })).status, 400);
+    assert.equal((await saveHomepage(homepageInput)).status, 200);
+    assert.deepEqual(readHomepageSelection(await readFile(htmlPath, "utf8")), [article.id]);
+    assert.equal((await saveHomepage(homepageInput)).status, 409);
+    const beforeConversion = await (await fetch(`${base}/admin/api/articles`)).json();
+    assert.equal((await post({ sha: beforeConversion.sha, originalId: article.id, article: { ...article, title: "Đã sửa", kind: "lesson", series: "Series thử", lessonOrder: "1" } })).status, 200);
+    assert.deepEqual(readHomepageSelection(await readFile(htmlPath, "utf8")), []);
     const beforeVisibility = await (await fetch(`${base}/admin/api/articles`)).json();
     const visibilityInput = { sha: beforeVisibility.sha, type: "categories", value: "Dữ liệu", hidden: true };
     const changeVisibility = (body, origin = base) => fetch(`${base}/admin/api/visibility`, {

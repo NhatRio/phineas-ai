@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { imagePathPattern, prepareArticle, readArticles, readVisibility, updateVisibility, writeArticles } from "../src/articles.js";
+import { heroImagePath, imagePathPattern, prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "../src/articles.js";
 import { AuthStore } from "../src/auth.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -12,6 +12,7 @@ const defaultHtmlPath = join(root, "index.html");
 const assets = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
+  [`/${heroImagePath}`]: [heroImagePath, "image/svg+xml; charset=utf-8"],
   "/admin/": ["admin/index.html", "text/html; charset=utf-8"],
   "/admin/index.html": ["admin/index.html", "text/html; charset=utf-8"],
   "/admin/app.js": ["admin/app.js", "text/javascript; charset=utf-8"],
@@ -157,7 +158,7 @@ export function createLocalAdminServer({ htmlPath = defaultHtmlPath, imagesPath 
       if (pathname === "/admin/api/articles") {
         if (request.method === "GET") {
           const html = await readFile(htmlPath, "utf8");
-          return json(response, 200, { sha: digest(html), articles: readArticles(html), visibility: readVisibility(html), storage: "local" });
+          return json(response, 200, { sha: digest(html), articles: readArticles(html), visibility: readVisibility(html), homepageSelection: readHomepageSelection(html), storage: "local" });
         }
         if (request.method !== "POST") return json(response, 405, { error: "Phương thức không được hỗ trợ." });
         if (request.headers.origin !== `http://${host}`) return json(response, 403, { error: "Nguồn yêu cầu không hợp lệ." });
@@ -183,9 +184,15 @@ export function createLocalAdminServer({ htmlPath = defaultHtmlPath, imagesPath 
             return json(response, 400, { error: error.message });
           }
           if (articles.some((article, i) => article.id === prepared.article.id && i !== index)) return json(response, 409, { error: "Đường dẫn này đã được sử dụng." });
-          if (index < 0) articles.unshift(prepared.article);
+          if (index < 0) {
+            prepared.article.publishedAt = new Date().toISOString();
+            articles.unshift(prepared.article);
+          }
           else articles[index] = prepared.article;
-          const updated = writeArticles(html, articles);
+          let updated = writeArticles(html, articles);
+          if (index >= 0 && prepared.article.kind === "lesson") {
+            updated = updateHomepageSelection(updated, readHomepageSelection(updated).filter(id => id !== prepared.article.id));
+          }
           await writeHtml(updated);
           return json(response, 200, { sha: digest(updated), sanitized: prepared.sanitized });
         };
@@ -215,6 +222,33 @@ export function createLocalAdminServer({ htmlPath = defaultHtmlPath, imagesPath 
           }
           if (updated !== html) await writeHtml(updated);
           return json(response, 200, { sha: digest(updated), visibility: readVisibility(updated) });
+        };
+        const result = pendingSave.then(save);
+        pendingSave = result.catch(() => {});
+        await result;
+        return;
+      }
+      if (pathname === "/admin/api/homepage") {
+        if (request.method !== "POST") return json(response, 405, { error: "Phương thức không được hỗ trợ." });
+        if (request.headers.origin !== `http://${host}`) return json(response, 403, { error: "Nguồn yêu cầu không hợp lệ." });
+        let input;
+        try {
+          input = await readJson(request);
+        } catch (error) {
+          return json(response, 400, { error: `Dữ liệu không hợp lệ: ${error.message}` });
+        }
+        if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json(response, 400, { error: "Thiếu phiên bản tệp." });
+        const save = async () => {
+          const html = await readFile(htmlPath, "utf8");
+          if (digest(html) !== input.sha) return json(response, 409, { error: "Tệp trên máy đã thay đổi. Hãy tải lại trước khi lưu để tránh ghi đè." });
+          let updated;
+          try {
+            updated = updateHomepageSelection(html, input.selected);
+          } catch (error) {
+            return json(response, 400, { error: error.message });
+          }
+          if (updated !== html) await writeHtml(updated);
+          return json(response, 200, { sha: digest(updated), homepageSelection: readHomepageSelection(updated) });
         };
         const result = pendingSave.then(save);
         pendingSave = result.catch(() => {});

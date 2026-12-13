@@ -1,5 +1,5 @@
 import { AuthStore } from "./auth.js";
-import { imagePathPattern, prepareArticle, readArticles, readVisibility, updateVisibility, writeArticles } from "./articles.js";
+import { heroImagePath, imagePathPattern, prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "./articles.js";
 
 export { AuthStore };
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -155,9 +155,15 @@ async function saveArticle(request, env) {
     return json({ error: error.message }, 400);
   }
   if (articles.some((article, i) => article.id === prepared.article.id && i !== index)) return json({ error: "Đường dẫn này đã được sử dụng." }, 409);
-  if (index < 0) articles.unshift(prepared.article);
+  if (index < 0) {
+    prepared.article.publishedAt = new Date().toISOString();
+    articles.unshift(prepared.article);
+  }
   else articles[index] = prepared.article;
-  const updated = writeArticles(file.html, articles);
+  let updated = writeArticles(file.html, articles);
+  if (index >= 0 && prepared.article.kind === "lesson") {
+    updated = updateHomepageSelection(updated, readHomepageSelection(updated).filter(id => id !== prepared.article.id));
+  }
   const sha = await saveGithubHtml(env, file, updated, index < 0 ? "Thêm bài viết" : "Cập nhật bài viết");
   return json({ sha, sanitized: prepared.sanitized });
 }
@@ -199,10 +205,31 @@ async function saveVisibility(request, env) {
   return json({ sha, visibility: readVisibility(updated) });
 }
 
+async function saveHomepageSelection(request, env) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
+  let input;
+  try {
+    input = await readJson(request);
+  } catch (error) {
+    return json({ error: `Dữ liệu không hợp lệ: ${error.message}` }, 400);
+  }
+  if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json({ error: "Thiếu phiên bản tệp." }, 400);
+  const file = await loadFile(env);
+  if (file.sha !== input.sha) return json({ error: "Tệp đã thay đổi trên GitHub. Hãy tải lại trước khi lưu để tránh ghi đè." }, 409);
+  let updated;
+  try {
+    updated = updateHomepageSelection(file.html, input.selected);
+  } catch (error) {
+    return json({ error: error.message }, 400);
+  }
+  const sha = updated === file.html ? file.sha : await saveGithubHtml(env, file, updated, "Cập nhật bài viết trang chủ");
+  return json({ sha, homepageSelection: readHomepageSelection(updated) });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if ((["/", "/index.html"].includes(url.pathname) || imagePathPattern.test(url.pathname.slice(1))) && (request.method === "GET" || request.method === "HEAD")) {
+    if ((["/", "/index.html", `/${heroImagePath}`].includes(url.pathname) || imagePathPattern.test(url.pathname.slice(1))) && (request.method === "GET" || request.method === "HEAD")) {
       return env.ASSETS.fetch(request);
     }
     if (url.pathname === "/admin" && request.method === "GET") return Response.redirect(new URL("/admin/", url), 302);
@@ -245,13 +272,17 @@ export default {
       if (url.pathname === "/admin/api/articles") {
         if (request.method === "GET") {
           const file = await loadFile(env);
-          return json({ sha: file.sha, articles: readArticles(file.html), visibility: readVisibility(file.html), draftScope: await draftScopeFor(identity) });
+          return json({ sha: file.sha, articles: readArticles(file.html), visibility: readVisibility(file.html), homepageSelection: readHomepageSelection(file.html), draftScope: await draftScopeFor(identity) });
         }
         if (request.method === "POST") return await saveArticle(request, env);
         return json({ error: "Phương thức không được hỗ trợ." }, 405);
       }
       if (url.pathname === "/admin/api/visibility") {
         if (request.method === "POST") return await saveVisibility(request, env);
+        return json({ error: "Phương thức không được hỗ trợ." }, 405);
+      }
+      if (url.pathname === "/admin/api/homepage") {
+        if (request.method === "POST") return await saveHomepageSelection(request, env);
         return json({ error: "Phương thức không được hỗ trợ." }, 405);
       }
       if (request.method !== "GET" || !["/admin/", "/admin/index.html", "/admin/app.js", ...loginAssets].includes(url.pathname)) {

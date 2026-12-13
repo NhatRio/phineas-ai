@@ -1,11 +1,45 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { prepareArticle, readArticles, readVisibility, updateVisibility, writeArticles } from "../src/articles.js";
+import { prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "../src/articles.js";
 import worker, { DraftStore } from "../src/worker.js";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const originalArticles = readArticles(html);
+
+test("các chủ đề mới trên banner có bài kiến thức hợp lệ", () => {
+  for (const [id, category] of [
+    ["tac-nhan-ai-tu-muc-tieu-den-hanh-dong", "Tác nhân AI"],
+    ["robotics-robot-cam-nhan-va-hanh-dong", "Robot"],
+    ["tu-dong-hoa-tu-quy-trinh-den-kiem-soat", "Tự động hóa"]
+  ]) {
+    const article = originalArticles.find(item => item.id === id);
+    assert.ok(article, `Thiếu bài ${id}`);
+    assert.equal(article.category, category);
+    assert.notEqual(article.kind, "lesson");
+    const result = prepareArticle({ ...article, minutes: parseInt(article.time, 10) }, article);
+    assert.equal(result.sanitized, false);
+    assert.equal(result.article.body, article.body);
+    assert.equal(readVisibility(html).categories.includes(category), false);
+    assert.equal(readVisibility(html).articles.includes(id), false);
+  }
+});
+
+test("lựa chọn trang chủ giới hạn năm bài kiến thức và giữ dữ liệu khác", () => {
+  const knowledge = originalArticles.filter(item => item.kind !== "lesson");
+  const lesson = originalArticles.find(item => item.kind === "lesson");
+  const chosen = knowledge.slice(0, 5).map(item => item.id);
+  const updated = updateHomepageSelection(html, chosen);
+  assert.deepEqual(readHomepageSelection(updated), chosen);
+  assert.deepEqual(readArticles(updated), originalArticles);
+  assert.deepEqual(readVisibility(updated), readVisibility(html));
+  assert.equal(updateHomepageSelection(updated, chosen), updated);
+  assert.throws(() => updateHomepageSelection(html, [...chosen, knowledge[5].id]), /tối đa 5/);
+  assert.throws(() => updateHomepageSelection(html, [chosen[0], chosen[0]]), /khác nhau/);
+  assert.throws(() => updateHomepageSelection(html, [lesson.id]), /bài viết kiến thức/);
+  assert.throws(() => updateHomepageSelection(html, ["khong-ton-tai"]), /bài viết kiến thức/);
+  assert.throws(() => readHomepageSelection(html.replace("// HOMEPAGE_DATA_END", "// OTHER_END")), /Không tìm thấy/);
+});
 
 test("khối bài viết trong HTML có thể cập nhật an toàn và giữ các phần khác", () => {
   const articles = readArticles(html);
@@ -21,7 +55,11 @@ test("khối bài viết trong HTML có thể cập nhật an toàn và giữ c�
 test("trạng thái ẩn giữ riêng từng bài, chủ đề và series và không làm thay đổi nội dung", () => {
   const article = originalArticles.find(item => item.kind !== "lesson");
   const lesson = originalArticles.find(item => item.kind === "lesson");
-  let updated = updateVisibility(html, { type: "articles", value: article.id, hidden: true });
+  let updated = html;
+  for (const [type, values] of Object.entries(readVisibility(html))) {
+    for (const value of values) updated = updateVisibility(updated, { type, value, hidden: false });
+  }
+  updated = updateVisibility(updated, { type: "articles", value: article.id, hidden: true });
   updated = updateVisibility(updated, { type: "categories", value: lesson.category, hidden: true });
   updated = updateVisibility(updated, { type: "series", value: lesson.series, hidden: true });
   assert.deepEqual(readVisibility(updated), { articles: [article.id], categories: [lesson.category], series: [lesson.series] });
@@ -247,6 +285,9 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
   };
   let sha = "a".repeat(40);
   let content = html;
+  for (const [type, values] of Object.entries(readVisibility(content))) {
+    for (const value of values) content = updateVisibility(content, { type, value, hidden: false });
+  }
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
@@ -265,9 +306,11 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     const base = "https://example.com";
     const call = (path, options = {}) => worker.fetch(new Request(base + path, options), env);
     assert.equal((await call("/images/anh-thu.webp")).status, 200);
+    assert.equal((await call("/images/ai_technology_banner.svg")).status, 200);
     assert.equal((await call("/images/anh-thu.svg")).status, 404);
     assert.equal((await call("/admin/api/articles")).status, 401);
     assert.equal((await call("/admin/api/visibility", { method: "POST" })).status, 401);
+    assert.equal((await call("/admin/api/homepage", { method: "POST" })).status, 401);
     assert.equal((await call("/admin/api/drafts")).status, 401);
     const loginPage = await call("/admin/login");
     assert.equal(loginPage.status, 200);
@@ -285,6 +328,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     const loaded = await (await call("/admin/api/articles", { headers })).json();
     assert.equal(loaded.articles.length, originalArticles.length);
     assert.deepEqual(loaded.visibility, { articles: [], categories: [], series: [] });
+    assert.deepEqual(loaded.homepageSelection, []);
     const article = { id: "bai-moi", title: "Bài mới", category: "Dữ liệu", excerpt: "Nội dung", minutes: 5, body: "<p>Xin chào</p>" };
     const preview = (origin, authHeaders = headers) => call("/admin/api/preview", { method: "POST", headers: { ...authHeaders, "Content-Type": "application/json", Origin: origin }, body: JSON.stringify({ article: { ...article, body: "<p>Nháp</p><script>alert(1)</script>" } }) });
     assert.equal((await preview(base, {})).status, 401);
@@ -296,6 +340,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal((await post("https://other.example", loaded.sha)).status, 403);
     assert.equal((await post(base, loaded.sha)).status, 200);
     assert.equal(readArticles(content)[0].title, "Bài mới");
+    assert.ok(Number.isFinite(Date.parse(readArticles(content)[0].publishedAt)));
     assert.equal((await post(base, loaded.sha)).status, 409);
     const changeVisibility = (origin, revision) => call("/admin/api/visibility", {
       method: "POST", headers: { ...headers, "Content-Type": "application/json", Origin: origin },
@@ -305,6 +350,15 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal((await changeVisibility(base, loaded.sha)).status, 409);
     assert.equal((await changeVisibility(base, sha)).status, 200);
     assert.deepEqual(readVisibility(content).articles, [article.id]);
+    const selectHomepage = (origin, revision, selected) => call("/admin/api/homepage", {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ sha: revision, selected })
+    });
+    assert.equal((await selectHomepage("https://other.example", sha, [article.id])).status, 403);
+    assert.equal((await selectHomepage(base, loaded.sha, [article.id])).status, 409);
+    assert.equal((await selectHomepage(base, sha, ["khong-ton-tai"])).status, 400);
+    assert.equal((await selectHomepage(base, sha, [article.id])).status, 200);
+    assert.deepEqual(readHomepageSelection(content), [article.id]);
     assert.equal((await call("/admin/api/articles", { headers: { Cookie: "invalid" } })).status, 401);
   } finally {
     globalThis.fetch = originalFetch;

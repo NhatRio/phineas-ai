@@ -29,6 +29,8 @@ const imageStatus = document.getElementById("image-status");
 const imageUpload = document.getElementById("image-upload");
 const previewButton = document.getElementById("preview");
 const visibilityManager = document.getElementById("visibility-manager");
+const homepageManager = document.getElementById("homepage-manager");
+const homepageList = document.getElementById("homepage-list");
 const field = name => form.elements.namedItem(name);
 const listColors = {
   "AI căn bản": "ai",
@@ -39,6 +41,7 @@ const listColors = {
 
 let articles = [];
 let visibilityState = null;
+let homepageSelection = [];
 let sha = null;
 let originalId = null;
 let dirty = false;
@@ -427,6 +430,7 @@ function setBusy(isBusy) {
   form.inert = isBusy;
   list.inert = isBusy;
   visibilityManager.inert = isBusy || !sha;
+  homepageManager.inert = isBusy || !sha;
   [categoryFilter, seriesFilter, visibilityFilter].forEach(select => { select.disabled = isBusy || !sha; });
 }
 
@@ -617,6 +621,51 @@ function renderVisibility() {
   }
 }
 
+function renderHomepageSelection() {
+  homepageList.replaceChildren();
+  for (const article of articles.filter(item => item.kind !== "lesson")) {
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    const text = document.createElement("span");
+    label.className = "homepage-option";
+    checkbox.type = "checkbox";
+    checkbox.value = article.id;
+    checkbox.checked = homepageSelection.includes(article.id);
+    text.textContent = `${article.title}${visibilityReasons(article).length ? " · Đang ẩn" : ""}`;
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked && homepageSelection.length >= 5) {
+        checkbox.checked = false;
+        document.getElementById("homepage-count").textContent = "Chỉ có thể chọn tối đa 5 bài viết.";
+        return;
+      }
+      homepageSelection = checkbox.checked
+        ? [...homepageSelection, article.id]
+        : homepageSelection.filter(id => id !== article.id);
+      document.getElementById("homepage-count").textContent = `Đã chọn ${homepageSelection.length}/5 bài viết.`;
+    });
+    label.append(checkbox, text);
+    homepageList.append(label);
+  }
+  document.getElementById("homepage-count").textContent = `Đã chọn ${homepageSelection.length}/5 bài viết.`;
+}
+
+document.getElementById("save-homepage").addEventListener("click", async () => {
+  if (busy || !sha) return;
+  setBusy(true);
+  message("Đang lưu lựa chọn trang chủ…");
+  try {
+    const result = await api({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sha, selected: homepageSelection }) }, "/admin/api/homepage");
+    sha = result.sha;
+    homepageSelection = result.homepageSelection;
+    renderHomepageSelection();
+    message(localStorageMode ? "Đã cập nhật trên máy. Tải lại website để xem." : "Đã lưu vào GitHub. Website cập nhật sau khi Cloudflare triển khai.", "success", "Đã cập nhật trang chủ");
+  } catch (error) {
+    message(`Không lưu được lựa chọn: ${error.message} Hãy tải lại danh sách trước khi thử lại.`, "error");
+  } finally {
+    setBusy(false);
+  }
+});
+
 async function changeVisibility(type, value, hidden) {
   if (busy || !sha) return;
   setBusy(true);
@@ -627,6 +676,7 @@ async function changeVisibility(type, value, hidden) {
     visibilityState = result.visibility;
     renderList();
     renderVisibility();
+    renderHomepageSelection();
     message(localStorageMode ? "Đã cập nhật trên máy. Tải lại website để xem." : "Đã lưu vào GitHub. Website cập nhật sau khi Cloudflare triển khai.", "success", "Đã cập nhật hiển thị");
   } catch (error) {
     message(`Không cập nhật được trạng thái hiển thị: ${error.message} Hãy tải lại danh sách trước khi thử lại.`, "error");
@@ -807,9 +857,11 @@ async function loadArticles() {
   try {
     const data = await api();
     if (!data.visibility || !["articles", "categories", "series"].every(key => Array.isArray(data.visibility[key]))) throw new Error("Không tải được trạng thái hiển thị.");
+    if (!Array.isArray(data.homepageSelection)) throw new Error("Không tải được lựa chọn trang chủ.");
     articles = data.articles;
     sha = data.sha;
     visibilityState = data.visibility;
+    homepageSelection = data.homepageSelection;
     updateLibraryFilters();
     for (const article of articles) addCategoryOption(article.category);
     updateSeriesOptions();
@@ -833,6 +885,7 @@ async function loadArticles() {
     document.getElementById("storage-footer").textContent = localStorageMode ? "Bài viết sẽ được lưu vào index.html trên máy; tải lại website để xem." : "Bài viết sẽ được lưu vào GitHub và hiển thị sau khi Cloudflare triển khai xong.";
     renderList();
     renderVisibility();
+    renderHomepageSelection();
     message(`Đã tải ${articles.length} bài viết ${localStorageMode ? "từ máy" : "từ GitHub"}.`);
   } catch (error) {
     sha = null;

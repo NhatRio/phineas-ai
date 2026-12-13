@@ -9,8 +9,8 @@ import { promisify } from "node:util";
 
 test("build sao chép ảnh được hỗ trợ và bỏ ảnh cũ không còn trong nguồn", async () => {
   const dir = await mkdtemp(join(tmpdir(), "phineas-build-test-"));
-  const sourceFiles = ["index.html", "admin/index.html", "admin/app.js", "admin/login.html", "admin/login.js", "admin/style.css", "images/one.png", "images/two.webp"];
-  const builtFiles = ["dist/index.html", "dist/admin/index.html", "dist/admin/app.js", "dist/admin/login.html", "dist/admin/login.js", "dist/admin/style.css", "dist/images/one.png", "dist/images/two.webp"];
+  const sourceFiles = ["index.html", "admin/index.html", "admin/app.js", "admin/login.html", "admin/login.js", "admin/style.css", "images/one.png", "images/two.webp", "images/ai_technology_banner.svg"];
+  const builtFiles = ["dist/index.html", "dist/admin/index.html", "dist/admin/app.js", "dist/admin/login.html", "dist/admin/login.js", "dist/admin/style.css", "dist/images/one.png", "dist/images/two.webp", "dist/images/ai_technology_banner.svg"];
   try {
     await mkdir(join(dir, "admin"));
     await mkdir(join(dir, "images"));
@@ -20,6 +20,7 @@ test("build sao chép ảnh được hỗ trợ và bỏ ảnh cũ không còn t
     await promisify(execFile)(process.execPath, [fileURLToPath(new URL("../scripts/build.mjs", import.meta.url))], { cwd: dir });
     assert.equal(await readFile(join(dir, "dist", "images", "one.png"), "utf8"), "images/one.png");
     assert.equal(await readFile(join(dir, "dist", "images", "two.webp"), "utf8"), "images/two.webp");
+    assert.equal(await readFile(join(dir, "dist", "images", "ai_technology_banner.svg"), "utf8"), "images/ai_technology_banner.svg");
     await assert.rejects(readFile(join(dir, "dist", "images", "old.jpg")), { code: "ENOENT" });
   } finally {
     for (const name of [...sourceFiles, ...builtFiles, "dist/images/old.jpg"]) {
