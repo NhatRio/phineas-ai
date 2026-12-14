@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { heroImagePath, imagePathPattern, prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "../src/articles.js";
+import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "../src/articles.js";
 import { AuthStore } from "../src/auth.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -13,6 +13,8 @@ const assets = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   [`/${heroImagePath}`]: [heroImagePath, "image/svg+xml; charset=utf-8"],
+  [`/${logoImagePath}`]: [logoImagePath, "image/svg+xml; charset=utf-8"],
+  [`/${faviconImagePath}`]: [faviconImagePath, "image/svg+xml; charset=utf-8"],
   "/admin/": ["admin/index.html", "text/html; charset=utf-8"],
   "/admin/index.html": ["admin/index.html", "text/html; charset=utf-8"],
   "/admin/app.js": ["admin/app.js", "text/javascript; charset=utf-8"],

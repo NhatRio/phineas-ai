@@ -9,6 +9,8 @@ const HOMEPAGE_END = "    // HOMEPAGE_DATA_END";
 export const defaultCategories = ["AI căn bản", "Dữ liệu", "Doanh nghiệp", "Ứng dụng"];
 export const imagePathPattern = /^images\/[a-z0-9][a-z0-9._-]{0,150}\.(?:png|jpe?g|gif|webp)$/i;
 export const heroImagePath = "images/ai_technology_banner.svg";
+export const logoImagePath = "images/tech2do-logo.svg";
+export const faviconImagePath = "images/favicon.svg";
 const styles = {
   "AI căn bản": { color: "sage", symbol: "✳" },
   "Dữ liệu": { color: "yellow", symbol: "◒" },

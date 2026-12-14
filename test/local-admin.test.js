@@ -63,6 +63,11 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     const heroImage = await fetch(`${base}/images/ai_technology_banner.svg`);
     assert.equal(heroImage.status, 200);
     assert.match(heroImage.headers.get("content-type"), /^image\/svg\+xml/);
+    for (const path of ["/images/tech2do-logo.svg", "/images/favicon.svg"]) {
+      const image = await globalThis.fetch(`${base}${path}`);
+      assert.equal(image.status, 200);
+      assert.match(image.headers.get("content-type"), /^image\/svg\+xml/);
+    }
     const input = { sha: loaded.sha, originalId: null, article };
     assert.equal((await post(input, "https://attacker.example")).status, 403);
     assert.equal((await fetch(`${base}/admin/api/articles`, {

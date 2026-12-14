@@ -1,4 +1,4 @@
-# Học Với Phineas
+# Tech2Do
 
 Website là HTML tĩnh; trang quản trị dùng tài khoản riêng, Cloudflare Workers và GitHub. Độc giả không cần đăng nhập. Khi lưu bài, Worker cập nhật dữ liệu trong `index.html` bằng một commit GitHub. Website chỉ đổi sau khi Workers Builds triển khai commit đó.
 
@@ -26,12 +26,16 @@ Không còn yêu cầu Cloudflare Access. Nếu đã cấu hình ứng dụng Ac
 ## Sử dụng
 
 - Menu thu gọn tự ẩn khi cuộn xuống và hiện lại khi cuộn lên hoặc về đầu trang. Nút đổi giao diện sáng/tối xuất hiện trên các trang công khai; lựa chọn được dùng chung.
+- Logo trong menu và chân trang sử dụng tệp `images/tech2do-logo.svg`.
+- Biểu tượng tab dùng tệp `images/favicon.svg` trên website và trang quản trị.
+- Chân trang hiển thị năm bản quyền hiện tại cùng liên kết đến phần giới thiệu và LinkedIn.
 - Hình minh họa đầu trang dùng tệp `images/ai_technology_banner.svg` trên màn hình lớn, với nền banner được mở rộng bằng CSS; điện thoại dùng SVG nội tuyến có bố cục riêng. Banner đổi màu theo giao diện; hiệu ứng xuất hiện chạy một lần và được tắt nếu trình duyệt yêu cầu giảm chuyển động.
 - Các nút trên banner dẫn tới các chủ đề kiến thức AI căn bản, Dữ liệu, Robot, Tự động hóa và Tác nhân AI.
 - Trang chủ hiển thị tối đa 5 bài viết kiến thức: ưu tiên các bài được chọn trong quản trị, sau đó bổ sung theo thời điểm phát hành mới nhất. Bài chưa có thời điểm được chọn ngẫu nhiên sau các bài đã có thời điểm. Bài đang ẩn không xuất hiện. Dùng nút **Kiến thức** hoặc **Bài học** để mở danh sách đầy đủ.
 - Trong quản trị, mở **Chọn bài viết cho trang chủ**, chọn tối đa 5 bài kiến thức rồi lưu. Có thể bỏ chọn để tự động bổ sung bài mới nhất. Thời điểm phát hành được ghi khi lưu bài mới và giữ nguyên khi chỉnh sửa; thời điểm của các bài cũ được tạo ngẫu nhiên trong 5 ngày trước lần cập nhật này nên chỉ mang tính ước lệ.
 - Menu **Kiến thức** mở danh sách chủ đề; chọn **Tất cả** hoặc một chủ đề để đến trang Kiến thức với bộ lọc tương ứng. Menu **Học** đưa đến trang Học và lọc theo series.
-- Trong trang Kiến thức và Bài học, chọn biểu tượng tìm kiếm và nhấn Enter để lọc theo từ khóa trong tiêu đề. Sau khi tìm, chọn biểu tượng × để xóa từ khóa và đóng ô tìm kiếm; bộ lọc chủ đề hoặc series được giữ lại. Tìm kiếm không phân biệt chữ hoa hay dấu tiếng Việt; đây không phải tìm kiếm ngữ nghĩa.
+- Trong trang Kiến thức và Bài học, dùng danh sách thả xuống để chọn chủ đề hoặc series; lựa chọn được hiển thị và có thể kết hợp với tìm kiếm.
+- Trong trang Kiến thức và Bài học, chọn biểu tượng tìm kiếm, nhập từ khóa rồi nhấn Enter hoặc chọn lại biểu tượng tìm kiếm để lọc theo tiêu đề. Sau khi tìm, chọn biểu tượng × để xóa từ khóa và đóng ô tìm kiếm; bộ lọc chủ đề hoặc series được giữ lại. Tìm kiếm không phân biệt chữ hoa hay dấu tiếng Việt; đây không phải tìm kiếm ngữ nghĩa.
 - Có bốn series khởi đầu: Claude Căn Bản, Agentic AI Căn Bản, Xử Lý Dữ Liệu Căn Bản và Vibe Coding Căn Bản; mỗi series có ba bài học. Bài học và bài viết kiến thức được hiển thị trong hai danh sách riêng.
 - Để tạo bài học, chọn **Tạo bài viết**, đặt **Loại nội dung** là **Bài học**, chọn hoặc nhập tên series và nhập thứ tự từ 1 đến 9999. Một series mới xuất hiện sau khi lưu bài học đầu tiên. Bài được sắp xếp theo thứ tự tăng dần; nếu trùng thứ tự, đường dẫn quyết định thứ tự hiển thị. Nhãn `1/3` là vị trí trong các bài hiện có, không nhất thiết bằng số thứ tự đã nhập.
 - Trong thư viện quản trị, dùng nút **Ẩn/Hiện** trên từng thẻ hoặc mở **Quản lý hiển thị chủ đề và series**. Nội dung bị ẩn không xuất hiện trong danh sách, menu, bài liên quan hay trang đọc trực tiếp. Ẩn chủ đề cũng ẩn các bài học thuộc chủ đề; ẩn series ẩn bài học thuộc series. Trạng thái ẩn riêng được giữ khi bật lại nhóm. Bản xem trước trong quản trị vẫn dùng được.

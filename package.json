@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Website và trang quản trị bài viết Học Với Phineas",
+  "description": "Website và trang quản trị bài viết Tech2Do",
   "engines": {
     "node": ">=20.19.0"
   },

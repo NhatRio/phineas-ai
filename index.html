@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Khám phá AI, dữ liệu và những ứng dụng thực tế cùng Phineas.">
-  <title>Học Với Phineas — Giải mã AI &amp; dữ liệu</title>
+  <title>Tech2Do — Giải mã AI &amp; dữ liệu</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,6 +19,7 @@
       --muted: #666b7b;
       --line: #e4e5ec;
       --green: #435cd5;
+      --accent-text: #6265c6;
       --green-soft: #eff0ff;
       --orange: #8679d8;
       --header-height: 77px;
@@ -34,6 +36,7 @@
       --muted: #b0b2c2;
       --line: #353746;
       --green: #aebeff;
+      --accent-text: #aebeff;
       --green-soft: #30334f;
       --orange: #b7adff;
       --shadow: 0 18px 50px rgba(0, 0, 0, .25);
@@ -53,7 +56,8 @@
     body.header-hidden .header { transform: translateY(-100%); pointer-events: none; }
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-block: 6px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 700; font-size: 15px; letter-spacing: -.5px; }
-    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; background: linear-gradient(145deg, #9d8bea, #587adf); color: #fff; border-radius: 11px; font-weight: 700; font-size: 19px; line-height: 1; }
+    .brand-logo { display: block; width: auto; height: 44px; }
+    [data-theme="dark"] .brand-logo { background: #f5f5ff; border-radius: 9px; }
     .nav { display: flex; align-items: center; gap: 34px; color: var(--ink); font-family: var(--font-interface); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: -.01em; }
     .nav a:hover, .nav a.active { color: var(--ink); }
     .nav-menu { position: relative; }
@@ -63,16 +67,17 @@
     .nav-menu[open] summary { color: var(--ink); }
     .nav-dropdown { position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; min-width: 190px; max-width: min(300px, 85vw); max-height: 60vh; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
     .nav-dropdown a { display: block; padding: 9px 11px; border-radius: 9px; overflow-wrap: anywhere; }
-    .nav-dropdown a:hover, .nav-dropdown a:focus-visible { background: var(--green-soft); color: var(--green); }
+    .nav-dropdown a:hover, .nav-dropdown a:focus-visible { background: var(--green-soft); color: var(--accent-text); }
     .header-actions { display: flex; align-items: center; gap: 12px; }
     .theme-toggle { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; border-radius: 50%; }
     .theme-toggle svg, .icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .hero { display: flex; flex-direction: column; align-items: center; gap: 39px; padding: 28px 0 0; text-align: center; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .3px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); font-size: 11px; font-weight: 700; letter-spacing: .3px; }
     h1, h2, h3, p { margin-top: 0; }
     h1 { margin: 15px 0 19px; font-weight: 700; font-size: clamp(42px, 5.2vw, 64px); line-height: 1.16; letter-spacing: -2.8px; }
     #hero-title { font-size: clamp(33.6px, 4.16vw, 51.2px); letter-spacing: -2.24px; }
-    h1 em { color: var(--green); font-style: normal; }
+    h1 em { color: var(--accent-text); font-style: normal; }
+    #hero-title em { position: relative; top: 5px; }
     .hero-copy > p { margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.85; }
     .hero-bottom { margin-top: 25px; }
     .hero-explore-links { display: flex; justify-content: center; gap: 9px; width: min(330px, 75%); margin: 0 auto; }
@@ -104,16 +109,15 @@
     .hero-topic-automation .hero-topic-label { animation-delay: 2.4s; }
     .hero-topic-agent .hero-topic-label { animation-delay: 2.6s; }
     .hero-art-mobile { display: none; width: 100%; height: auto; }
-    [data-theme="dark"] .hero-art-desktop::before { background: linear-gradient(125deg, #1d203b, #192640 55%, #152e40); }
+    [data-theme="dark"] .hero-art-desktop::before { background: var(--hero-art); }
     [data-theme="dark"] .hero-art { filter: invert(.88) hue-rotate(180deg); }
     [data-theme="dark"] .hero-topic-label { border-color: #6879b6; background: #252f50; box-shadow: none; color: #eef1ff; }
     [data-theme="dark"] #hero-ai-orb stop:nth-child(1), [data-theme="dark"] #mobile-banner-orb stop:nth-child(1) { stop-color: #b5c3ff; }
     [data-theme="dark"] #hero-ai-orb stop:nth-child(2), [data-theme="dark"] #mobile-banner-orb stop:nth-child(2) { stop-color: #7f82ef; }
     [data-theme="dark"] #hero-ai-orb stop:nth-child(3), [data-theme="dark"] #mobile-banner-orb stop:nth-child(3) { stop-color: #454bb8; }
     [data-theme="dark"] #hero-ai-orb stop:nth-child(4), [data-theme="dark"] #mobile-banner-orb stop:nth-child(4) { stop-color: #202b75; }
-    [data-theme="dark"] #mobile-banner-bg stop:nth-child(1) { stop-color: #1d203b; }
-    [data-theme="dark"] #mobile-banner-bg stop:nth-child(2) { stop-color: #192640; }
-    [data-theme="dark"] #mobile-banner-bg stop:nth-child(3) { stop-color: #152e40; }
+    [data-theme="dark"] .hero-art-mobile { border-radius: 8.889% / 13.675%; background: var(--hero-art); }
+    [data-theme="dark"] .hero-art-mobile > rect.mobile-appear { fill: transparent; }
     [data-theme="dark"] .mobile-pill rect { fill: #252f50; fill-opacity: 1; stroke: #6879b6; }
     [data-theme="dark"] .mobile-pill text { fill: #eef1ff; }
     [data-theme="dark"] .hero-ai-caption text, [data-theme="dark"] .mobile-ai-caption { fill: #fff; }
@@ -149,8 +153,10 @@
     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 30px; }
     .section-heading h2 { font-weight: 700; font-size: 38px; letter-spacing: -1.5px; line-height: 1.2; margin: 8px 0 0; }
     .listing-view .section-heading h2 { margin-top: 2.4px; }
-    .listing-controls { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
-    .listing-controls .filters { flex: 1; min-width: 0; margin-bottom: 0; }
+    .listing-controls { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .listing-filter { appearance: none; width: min(100%, 210px); min-width: 0; height: 38px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23717b94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center / 16px; color: var(--ink); font: inherit; cursor: pointer; }
+    .listing-filter:hover { border-color: var(--green); }
+    .listing-filter:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
     .listing-search-area { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .listing-search-form { width: 260px; min-width: 0; }
     .listing-search { display: block; width: 100%; min-width: 0; height: 38px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; }
@@ -159,38 +165,40 @@
     .listing-search:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
     .listing-search-toggle { position: relative; display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); }
     .listing-search-toggle:hover { border-color: var(--green); color: var(--green); }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
-    .filter { border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); padding: 9px 16px; font-size: 11px; font-weight: 600; }
-    .filter:hover { border-color: var(--green); color: var(--green); }
-    .filter[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
-    [data-theme="dark"] .filter[aria-pressed="true"] { color: #161a2b; }
     .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .article-card { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; font-family: "Be Vietnam Pro", sans-serif; transition: transform .25s, box-shadow .25s; }
     .article-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-    .card-body { padding: 25px; }
+    .card-body { display: flex; flex-direction: column; height: 100%; padding: 25px; }
     .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 600; }
-    .tag { display: inline-block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; }
-    .card-body h3 { margin: 16px 0 10px; font-size: 17px; line-height: 1.5; letter-spacing: -.4px; }
-    .card-body h3 a:hover { color: var(--green); }
+    .card-body .card-meta { margin-top: auto; padding-top: 20px; }
+    .tag { display: inline-block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--accent-text); font-size: 10px; font-weight: 700; }
+    .card-body h3 { margin: 0 0 10px; font-size: 17px; line-height: 1.5; letter-spacing: -.4px; }
+    .card-body h3 a:hover { color: var(--accent-text); }
     .card-body p { color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 0; }
     .about { margin-bottom: 80px; background: var(--green-soft); border-radius: 24px; padding: 42px 50px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+    .about > div { flex: 1; min-width: 0; }
     .about h2 { font-size: 26px; font-weight: 700; letter-spacing: -1px; margin: 8px 0; }
-    .about p { color: var(--muted); font-size: 12px; max-width: 600px; margin: 0; }
+    .about p { color: var(--muted); font-size: 12px; margin: 0; }
+    .about p + p { margin-top: 12px; }
+    .about p a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
     .about-symbol { font-size: 44px; font-weight: 700; line-height: 1; color: var(--green); opacity: .7; }
     footer { margin-top: auto; border-top: 1px solid var(--line); }
-    .footer-inner { min-height: 86px; display: flex; justify-content: space-between; align-items: center; gap: 20px; color: var(--muted); font-size: 10px; }
+    .footer-inner { min-height: 86px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; padding: 20px 0; color: var(--muted); font-size: 10px; }
     .footer-inner .brand { color: var(--ink); font-size: 13px; }
-    .footer-inner .brand-mark { width: 29px; height: 29px; font-size: 17px; }
+    .footer-inner .brand-logo { height: 40px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a:hover { color: var(--accent-text); text-decoration: underline; }
+    .footer-copyright { flex-basis: 100%; }
     .reader-page { --reader-edge: calc((100% - min(1180px, 100% - 64px)) / 4); width: calc((100% + min(1180px, 100% - 64px)) / 2); padding: var(--reader-edge) 0 80px; }
     .reader-frame { width: 100%; margin: 0 auto; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
     body.focus-mode .reader-frame { position: relative; z-index: 11; }
     body.focus-mode .reader-page { padding-bottom: var(--reader-edge); }
     body.focus-mode .related, body.focus-mode footer { display: none; }
     .reader-toolbar { min-height: 67px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 24px; border-radius: 22px 22px 0 0; background: var(--surface); border-bottom: 1px solid var(--line); }
-    .reader-back { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .reader-back { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-size: 11px; font-weight: 700; }
     .focus-button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: 8px 12px; font-size: 10px; font-weight: 700; }
     .focus-button[hidden] { display: none; }
-    .focus-button[aria-pressed="true"] { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+    .focus-button[aria-pressed="true"] { background: var(--green-soft); color: var(--accent-text); border-color: var(--green); }
     .reader-icon { font-size: 16px; line-height: 1; }
     svg.reader-icon { display: block; width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     body.reader-reading .reader-label-text { display: none; }
@@ -200,7 +208,7 @@
     body.reader-reading .focus-button[aria-pressed="true"] { background: var(--green-soft); }
     body.reader-reading.header-hidden .reader-back, body.reader-reading.header-hidden .focus-button:not([hidden]) { top: 8px; }
     .reader-content { padding: 50px clamp(35px, 6vw, 80px) 65px; }
-    .preview-notice { padding: 12px 16px; border-radius: 12px; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 600; }
+    .preview-notice { padding: 12px 16px; border-radius: 12px; background: var(--green-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; }
     .reader-content h1 { margin: 16px 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.3; letter-spacing: -1.2px; font-weight: 800; }
     .reader-content .reader-intro { color: var(--muted); font-size: 15px; line-height: 1.9; }
     .reader-image { display: block; width: 100%; height: auto; margin: 30px 0; border-radius: 18px; }
@@ -213,9 +221,9 @@
     .reader-intro, .reader-body p { text-align: justify; }
     .reader-body img { display: block; max-width: 100%; height: auto; margin: 30px auto; border-radius: 18px; }
     .reader-content .reader-body h3 { margin: 30px 0 10px; font-size: 17px; }
-    .reader-end { margin-top: 35px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .reader-end { margin-top: 35px; color: var(--accent-text); font-size: 11px; font-weight: 700; }
     .related { padding: 70px 0 0; }
-    .related-more { color: var(--green); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .related-more { color: var(--accent-text); font-size: 12px; font-weight: 700; white-space: nowrap; }
     .related-empty { color: var(--muted); font-size: 12px; }
     .listing-empty { color: var(--muted); font-size: 13px; }
     .listing-view .hero, .listing-view .about { display: none; }
@@ -250,7 +258,7 @@
       .header-inner { flex-wrap: wrap; column-gap: 0; row-gap: 5px; }
       .nav { order: 3; width: 100%; justify-content: center; gap: clamp(8px, 2vw, 17px); font-size: 13px; }
       .listing-controls { flex-direction: column; }
-      .listing-controls .filters { flex: none; width: 100%; }
+      .listing-filter { width: 70%; }
       .listing-search-area { justify-content: flex-end; width: 100%; }
       .listing-search-form { flex: 1; width: auto; }
     }
@@ -285,7 +293,7 @@
 <body>
   <header class="header">
     <div class="wrap header-inner">
-      <a class="brand" href="index.html#trang-chu" aria-label="Học Với Phineas — về trang chủ"><span class="brand-mark">P</span> Học Với Phineas<span style="color: var(--orange)">.</span></a>
+      <a class="brand" href="index.html#trang-chu" aria-label="Tech2Do — về trang chủ"><img class="brand-logo" src="images/tech2do-logo.svg" alt="" width="308" height="100"></a>
       <nav class="nav" aria-label="Điều hướng chính">
         <a class="active" href="index.html#trang-chu">Trang chủ</a>
         <details class="nav-menu"><summary>Kiến thức</summary><div class="nav-dropdown" id="knowledge-menu"></div></details>
@@ -304,7 +312,7 @@
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Giải mã công nghệ.<br><em>Ứng dụng thực tế.</em></h1>
-        <p>Khám phá công nghệ Trí Tuệ Nhân Tạo và Phân Tích Dữ Liệu từ nền tảng đến ứng dụng.</p>
+        <p>Khám phá Trí Tuệ Nhân Tạo và Phân Tích Dữ Liệu từ nền tảng đến ứng dụng.</p>
         <nav class="hero-bottom" aria-label="Khám phá">
           <div class="hero-explore-links">
             <a class="hero-explore-link" href="index.html?trang=kien-thuc&amp;chu-de=T%E1%BA%A5t%20c%E1%BA%A3">Kiến thức</a>
@@ -375,13 +383,13 @@
         <div><h2 id="articles-title">Bài viết mới nhất.</h2></div>
       </div>
       <div class="listing-controls">
-        <div class="filters" role="group" aria-label="Lọc bài viết theo chủ đề">
-          <button class="filter" type="button" data-filter="Tất cả" aria-pressed="true">Tất cả</button>
-          <button class="filter" type="button" data-filter="AI căn bản" aria-pressed="false">AI căn bản</button>
-          <button class="filter" type="button" data-filter="Dữ liệu" aria-pressed="false">Dữ liệu</button>
-          <button class="filter" type="button" data-filter="Doanh nghiệp" aria-pressed="false">Doanh nghiệp</button>
-          <button class="filter" type="button" data-filter="Ứng dụng" aria-pressed="false">Ứng dụng</button>
-        </div>
+        <select class="listing-filter" id="article-filter" aria-label="Lọc bài viết theo chủ đề">
+          <option value="Tất cả">Tất cả chủ đề</option>
+          <option value="AI căn bản">AI căn bản</option>
+          <option value="Dữ liệu">Dữ liệu</option>
+          <option value="Doanh nghiệp">Doanh nghiệp</option>
+          <option value="Ứng dụng">Ứng dụng</option>
+        </select>
         <div class="listing-search-area">
           <form class="listing-search-form" role="search" hidden>
             <input class="listing-search" id="article-search" type="search" placeholder="Tìm theo tiêu đề bài viết..." aria-label="Tìm theo tiêu đề bài viết" autocomplete="off" enterkeyhint="search">
@@ -398,7 +406,9 @@
         <div><h2 id="lessons-title">Khám phá bài học.</h2></div>
       </div>
       <div class="listing-controls">
-        <div class="filters" id="lesson-filters" role="group" aria-label="Lọc bài học theo series"></div>
+        <select class="listing-filter" id="lesson-filter" aria-label="Lọc bài học theo series">
+          <option value="Tất cả">Tất cả bài học</option>
+        </select>
         <div class="listing-search-area">
           <form class="listing-search-form" role="search" hidden>
             <input class="listing-search" id="lesson-search" type="search" placeholder="Tìm theo tiêu đề bài học..." aria-label="Tìm theo tiêu đề bài học" autocomplete="off" enterkeyhint="search">
@@ -411,7 +421,14 @@
     </section>
 
     <section class="wrap about" id="gioi-thieu">
-      <div><div class="eyebrow">Về Phineas</div><h2>Kiến thức để hiểu và làm.</h2><p>Phineas chia sẻ những điều đã tìm hiểu về AI và dữ liệu: từ khái niệm nền tảng đến cách ứng dụng vào công việc và doanh nghiệp.</p></div>
+      <div>
+        <div class="eyebrow">Giới thiệu về Tech2Do</div>
+        <h2>Học để ứng dụng</h2>
+        <p>Xin chào, mình là <strong>Phineas</strong>!</p>
+        <p>Mình có gần 10 năm kinh nghiệm trong lĩnh vực Trí tuệ nhân tạo (AI) và Dữ liệu (Data).</p>
+        <p>Đây là nơi mình chia sẻ kiến thức, kinh nghiệm và những ứng dụng thực tế của AI, Data và công nghệ, giúp bạn không chỉ hiểu mà còn có thể áp dụng vào công việc và cuộc sống.</p>
+        <p>Tìm hiểu thêm về mình <a href="https://www.linkedin.com/in/nhat-dang/" target="_blank" rel="noopener noreferrer">tại đây</a> nhé!</p>
+      </div>
       <span class="about-symbol" aria-hidden="true">✦</span>
     </section>
   </main>
@@ -442,9 +459,20 @@
       <p class="related-empty" id="related-empty" hidden>Chưa có bài viết nào khác cùng chủ đề.</p>
     </section>
   </main>
-  <footer><div class="wrap footer-inner"><a class="brand" href="index.html#trang-chu"><span class="brand-mark">P</span> Học Với Phineas<span style="color: var(--orange)">.</span></a><span>Chia sẻ kiến thức về AI và dữ liệu.</span><span>Hiểu hơn, ứng dụng tốt hơn.</span></div></footer>
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="index.html#trang-chu" aria-label="Tech2Do — về trang chủ"><img class="brand-logo" src="images/tech2do-logo.svg" alt="" width="308" height="100"></a>
+      <nav class="footer-links" aria-label="Liên kết chân trang">
+        <a href="index.html#gioi-thieu">Giới thiệu</a>
+        <a href="https://www.linkedin.com/in/nhat-dang/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+      <span class="footer-copyright">© <span id="copyright-year">2026</span> Tech2Do. Bảo lưu mọi quyền.</span>
+    </div>
+  </footer>
 
   <script>
+    document.getElementById("copyright-year").textContent = new Date().getFullYear();
+
     // Mỗi bài cần một id duy nhất và cố định để giữ đường dẫn khi thêm hoặc sắp xếp bài.
     // Nội dung hỗ trợ các thẻ HTML cơ bản.
     // ARTICLE_DATA_START
@@ -863,7 +891,8 @@
     const lessonList = document.getElementById("lessons");
     const articleSearch = document.getElementById("article-search");
     const lessonSearch = document.getElementById("lesson-search");
-    const lessonFilters = document.getElementById("lesson-filters");
+    const articleFilter = document.getElementById("article-filter");
+    const lessonFilter = document.getElementById("lesson-filter");
     const visibleArticles = articles.filter(article => !visibility.articles.includes(article.id) &&
       !visibility.categories.includes(article.category) &&
       (article.kind !== "lesson" || !visibility.series.includes(article.series)));
@@ -871,22 +900,14 @@
     const lessons = visibleArticles.filter(article => article.kind === "lesson").sort((a, b) =>
       a.series.localeCompare(b.series, "vi") || a.lessonOrder - b.lessonOrder || a.id.localeCompare(b.id));
     const seriesNames = [...new Set(lessons.map(lesson => lesson.series))];
-    const filterContainer = document.querySelector("#bai-viet .filters");
-    filterContainer.querySelectorAll(".filter").forEach(button => {
-      if (visibility.categories.includes(button.dataset.filter)) button.remove();
+    Array.from(articleFilter.options).forEach(option => {
+      if (visibility.categories.includes(option.value)) option.remove();
     });
-    const existingTopics = new Set(Array.from(filterContainer.querySelectorAll(".filter"), button => button.dataset.filter));
+    const existingTopics = new Set(Array.from(articleFilter.options, option => option.value));
     for (const category of new Set(knowledgeArticles.map(article => article.category))) {
       if (existingTopics.has(category)) continue;
-      const filter = document.createElement("button");
-      filter.className = "filter";
-      filter.type = "button";
-      filter.dataset.filter = category;
-      filter.setAttribute("aria-pressed", "false");
-      filter.textContent = category;
-      filterContainer.append(filter);
+      articleFilter.add(new Option(category, category));
     }
-    const filters = filterContainer.querySelectorAll(".filter");
     const knowledgeMenu = document.getElementById("knowledge-menu");
     const learningMenu = document.getElementById("learning-menu");
     function addMenuLink(menu, label, parameter, page) {
@@ -895,18 +916,12 @@
       link.href = `index.html?${new URLSearchParams({ trang: page, [parameter]: label })}`;
       menu.append(link);
     }
-    filters.forEach(button => addMenuLink(knowledgeMenu, button.dataset.filter, "chu-de", "kien-thuc"));
-    for (const series of ["Tất cả", ...seriesNames]) {
+    Array.from(articleFilter.options).forEach(option => addMenuLink(knowledgeMenu, option.value, "chu-de", "kien-thuc"));
+    addMenuLink(learningMenu, "Tất cả", "series", "hoc");
+    for (const series of seriesNames) {
       addMenuLink(learningMenu, series, "series", "hoc");
-      const button = document.createElement("button");
-      button.className = "filter";
-      button.type = "button";
-      button.dataset.series = series;
-      button.setAttribute("aria-pressed", "false");
-      button.textContent = series;
-      lessonFilters.append(button);
+      lessonFilter.add(new Option(series, series));
     }
-    const seriesFilters = lessonFilters.querySelectorAll(".filter");
     document.addEventListener("click", event => {
       document.querySelectorAll(".nav-menu[open]").forEach(menu => {
         if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
@@ -937,7 +952,7 @@
       document.querySelector(".nav .active").classList.remove("active");
       document.getElementById(listingPage === "kien-thuc" ? "bai-hoc" : "bai-viet").hidden = true;
       document.getElementById("articles-title").textContent = "Khám phá kiến thức";
-      document.title = `${listingPage === "kien-thuc" ? "Kiến thức" : "Học"} — Học Với Phineas`;
+      document.title = `${listingPage === "kien-thuc" ? "Kiến thức" : "Học"} — Tech2Do`;
     }
 
     function updateHeaderMetrics() {
@@ -999,7 +1014,7 @@
         ? '<path d="M260 131h48m-9-8 9 8-9 8M500 131h48m-9-8 9 8-9 8"/>'
         : '<path d="M165 172v31h430v-31M380 203v20m-8-8 8 8 8-8"/>';
       const label = `${sectionTitle} — ${article.category}`;
-      figure.innerHTML = `<svg viewBox="0 0 760 260" role="img" aria-label="${escapeHtml(label)}"><defs><linearGradient id="wash-${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="${palette[variant]}" stop-opacity=".22"/></linearGradient></defs><rect width="760" height="260" rx="18" fill="url(#wash-${id})"/><circle cx="640" cy="48" r="85" fill="${palette[variant]}" fill-opacity=".16"/><circle cx="82" cy="225" r="70" fill="${palette[(variant + 1) % 3]}" fill-opacity=".2"/><g fill="none" stroke="#6978c8" stroke-opacity=".58" stroke-width="2" stroke-linecap="round">${links}</g>${nodes}<text x="36" y="42" fill="#69708e" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="2">HỌC VỚI PHINEAS / ${variant + 1}</text></svg><figcaption>${escapeHtml(label)}</figcaption>`;
+      figure.innerHTML = `<svg viewBox="0 0 760 260" role="img" aria-label="${escapeHtml(label)}"><defs><linearGradient id="wash-${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="${palette[variant]}" stop-opacity=".22"/></linearGradient></defs><rect width="760" height="260" rx="18" fill="url(#wash-${id})"/><circle cx="640" cy="48" r="85" fill="${palette[variant]}" fill-opacity=".16"/><circle cx="82" cy="225" r="70" fill="${palette[(variant + 1) % 3]}" fill-opacity=".2"/><g fill="none" stroke="#6978c8" stroke-opacity=".58" stroke-width="2" stroke-linecap="round">${links}</g>${nodes}<text x="36" y="42" fill="#69708e" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="2">TECH2DO / ${variant + 1}</text></svg><figcaption>${escapeHtml(label)}</figcaption>`;
       return figure;
     }
 
@@ -1022,7 +1037,7 @@
       const card = document.createElement("article");
       card.className = "article-card";
       const label = article.kind === "lesson" ? `${article.series} (${lessonProgress(article)})` : article.category;
-      card.innerHTML = `<div class="card-body"><div class="card-meta"><span class="tag">${escapeHtml(label)}</span><span>✦</span><span>${escapeHtml(article.time)}</span></div><h3><a href="?bai-viet=${encodeURIComponent(article.id)}">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.excerpt)}</p></div>`;
+      card.innerHTML = `<div class="card-body"><h3><a href="?bai-viet=${encodeURIComponent(article.id)}">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.excerpt)}</p><div class="card-meta"><span class="tag">${escapeHtml(label)}</span><span>✦</span><span>${escapeHtml(article.time)}</span></div></div>`;
       return card;
     }
 
@@ -1081,7 +1096,11 @@
       toggle.addEventListener("click", () => {
         const query = input === articleSearch ? currentArticleQuery : currentLessonQuery;
         if (!normalizeSearch(query)) {
-          setSearchOpen(input, toggle.getAttribute("aria-expanded") !== "true", true);
+          if (toggle.getAttribute("aria-expanded") === "true" && normalizeSearch(input.value)) {
+            input.closest("form").requestSubmit();
+          } else {
+            setSearchOpen(input, toggle.getAttribute("aria-expanded") !== "true", true);
+          }
           return;
         }
         input.value = "";
@@ -1105,7 +1124,15 @@
       const empty = document.getElementById("article-empty");
       empty.hidden = visible.length > 0;
       empty.textContent = normalizeSearch(currentArticleQuery) ? "Không tìm thấy bài viết phù hợp." : "Chưa có bài viết trong chủ đề này.";
-      filters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === category)));
+      const unavailable = articleFilter.querySelector("option[data-unavailable]");
+      if (unavailable && unavailable.value !== category) unavailable.remove();
+      if (!Array.from(articleFilter.options).some(option => option.value === category)) {
+        const option = new Option(category, category);
+        option.disabled = true;
+        option.dataset.unavailable = "true";
+        articleFilter.add(option);
+      }
+      articleFilter.value = category;
       if (articleId === null) history.replaceState({ ...history.state, category }, "");
     }
 
@@ -1117,7 +1144,7 @@
       const empty = document.getElementById("lesson-empty");
       empty.hidden = visible.length > 0;
       empty.textContent = normalizeSearch(currentLessonQuery) ? "Không tìm thấy bài học phù hợp." : "Chưa có bài học trong series này.";
-      seriesFilters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.series === series)));
+      lessonFilter.value = series;
       if (articleId === null) history.replaceState({ ...history.state, series }, "");
     }
 
@@ -1127,14 +1154,14 @@
       history.replaceState(history.state, "", url);
     }
 
-    filters.forEach(button => button.addEventListener("click", () => {
-      renderArticles(button.dataset.filter);
-      updateFilterUrl("chu-de", button.dataset.filter);
-    }));
-    seriesFilters.forEach(button => button.addEventListener("click", () => {
-      renderLessons(button.dataset.series);
-      updateFilterUrl("series", button.dataset.series);
-    }));
+    articleFilter.addEventListener("change", () => {
+      renderArticles(articleFilter.value);
+      updateFilterUrl("chu-de", articleFilter.value);
+    });
+    lessonFilter.addEventListener("change", () => {
+      renderLessons(lessonFilter.value);
+      updateFilterUrl("series", lessonFilter.value);
+    });
     articleSearch.closest("form").addEventListener("submit", event => {
       event.preventDefault();
       currentArticleQuery = articleSearch.value;
@@ -1196,7 +1223,7 @@
           notice.textContent = sessionStorage.getItem("phineas-preview-sanitized") === "1" ? "Bản xem trước chưa được lưu. Nội dung đã được chuẩn hóa như khi lưu." : "Bản xem trước chưa được lưu.";
           notice.hidden = false;
         }
-        document.title = `${article.title} — Học Với Phineas`;
+        document.title = `${article.title} — Tech2Do`;
         document.getElementById("reader-tag").textContent = article.kind === "lesson" ? article.series : article.category;
         document.getElementById("reader-title").textContent = article.title;
         document.getElementById("reader-meta").textContent = article.kind === "lesson" ? `Bài ${lessonProgress(article)} · ${article.time}` : article.time;
@@ -1223,7 +1250,7 @@
         document.getElementById("related-empty").hidden = related.length > 0;
         document.getElementById("related").hidden = false;
       } else {
-        document.title = "Không tìm thấy bài viết — Học Với Phineas";
+        document.title = "Không tìm thấy bài viết — Tech2Do";
         document.querySelector(".reader-content").innerHTML = '<h1>Không tìm thấy bài viết.</h1><p>Đường dẫn không hợp lệ hoặc bài viết không còn tồn tại. Hãy quay lại danh sách để tiếp tục khám phá.</p>';
         focusToggle.hidden = true;
       }
@@ -1278,8 +1305,8 @@
       }
       const isBannerCategory = Array.from(document.querySelectorAll(".hero-topic-link, .hero-ai-link"))
         .some(link => new URL(link.href).searchParams.get("chu-de") === category);
-      renderArticles(Array.from(filters).some(button => button.dataset.filter === category) || isBannerCategory ? category : "Tất cả");
-      renderLessons(Array.from(seriesFilters).some(button => button.dataset.series === series) ? series : "Tất cả");
+      renderArticles(Array.from(articleFilter.options).some(option => option.value === category) || isBannerCategory ? category : "Tất cả");
+      renderLessons(Array.from(lessonFilter.options).some(option => option.value === series) ? series : "Tất cả");
       if (homePosition && Number.isFinite(homePosition.scrollY)) {
         requestAnimationFrame(() => {
           document.documentElement.style.scrollBehavior = "auto";
