@@ -168,6 +168,9 @@
     .listing-search:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
     .listing-search-toggle { position: relative; display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); }
     .listing-search-toggle:hover { border-color: var(--green); color: var(--green); }
+    @media (max-width: 700px), (hover: none) and (pointer: coarse) {
+      .listing-search { font-size: 16px; line-height: normal; }
+    }
     .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .article-card { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; font-family: "Be Vietnam Pro", sans-serif; transition: transform .25s, box-shadow .25s; }
     .article-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
@@ -265,10 +268,12 @@
       .nav > a, .nav-menu summary { display: block; padding: 11px 12px; border-radius: 9px; }
       .nav > a:hover, .nav-menu summary:hover { background: var(--green-soft); }
       .nav-dropdown { position: static; min-width: 0; max-width: none; max-height: none; margin: 0 0 4px 12px; border: 0; box-shadow: none; }
-      .listing-controls { flex-direction: column; }
-      .listing-filter { width: 70%; }
-      .listing-search-area { justify-content: flex-end; width: 100%; }
-      .listing-search-form { flex: 1; width: auto; }
+      .listing-controls { display: grid; grid-template-columns: minmax(0, 1fr) 38px; align-items: center; gap: 12px 8px; }
+      .listing-filter { grid-column: 1; grid-row: 1; width: min(100%, calc(70vw - 28px)); }
+      .listing-search-area { display: contents; }
+      .listing-search-form { grid-column: 1; grid-row: 2; width: auto; }
+      .listing-search-toggle { grid-column: 2; grid-row: 1; }
+      .listing-search-toggle[aria-expanded="true"] { grid-row: 2; }
     }
     @media (max-width: 580px) {
       :root { --header-height: 95px; }
