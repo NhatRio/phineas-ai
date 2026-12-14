@@ -49,7 +49,7 @@
     button, a { font: inherit; }
     button { color: inherit; }
     a { color: inherit; text-decoration: none; }
-    button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
     button { cursor: pointer; }
     .wrap { width: min(1180px, calc(100% - 64px)); margin: 0 auto; }
     .header { position: sticky; top: 0; z-index: 4; border-bottom: 1px solid var(--line); background: var(--surface); transition: transform .25s ease; }
@@ -57,7 +57,9 @@
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-block: 6px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 700; font-size: 15px; letter-spacing: -.5px; }
     .brand-logo { display: block; width: auto; height: 44px; }
-    [data-theme="dark"] .brand-logo { background: #f5f5ff; border-radius: 9px; }
+    [data-theme="dark"] .brand { position: relative; }
+    [data-theme="dark"] .brand::before { content: ""; position: absolute; inset: 15% 0; border-radius: 9px; background: #f5f5ff; }
+    [data-theme="dark"] .brand-logo { position: relative; }
     .nav { display: flex; align-items: center; gap: 34px; color: var(--ink); font-family: var(--font-interface); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: -.01em; }
     .nav a:hover, .nav a.active { color: var(--ink); }
     .nav-menu { position: relative; }
@@ -71,6 +73,7 @@
     .header-actions { display: flex; align-items: center; gap: 12px; }
     .theme-toggle { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; border-radius: 50%; }
     .theme-toggle svg, .icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-toggle { display: none; }
     .hero { display: flex; flex-direction: column; align-items: center; gap: 39px; padding: 28px 0 0; text-align: center; }
     .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); font-size: 11px; font-weight: 700; letter-spacing: .3px; }
     h1, h2, h3, p { margin-top: 0; }
@@ -255,8 +258,13 @@
       .articles { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 700px) {
-      .header-inner { flex-wrap: wrap; column-gap: 0; row-gap: 5px; }
-      .nav { order: 3; width: 100%; justify-content: center; gap: clamp(8px, 2vw, 17px); font-size: 13px; }
+      .header-inner { gap: 12px; }
+      .nav-toggle { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; }
+      .nav { display: none; position: absolute; top: calc(100% + 8px); left: 20px; right: 20px; max-height: calc(100dvh - var(--header-height) - 16px); overflow-y: auto; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px; }
+      .nav.is-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+      .nav > a, .nav-menu summary { display: block; padding: 11px 12px; border-radius: 9px; }
+      .nav > a:hover, .nav-menu summary:hover { background: var(--green-soft); }
+      .nav-dropdown { position: static; min-width: 0; max-width: none; max-height: none; margin: 0 0 4px 12px; border: 0; box-shadow: none; }
       .listing-controls { flex-direction: column; }
       .listing-filter { width: 70%; }
       .listing-search-area { justify-content: flex-end; width: 100%; }
@@ -265,7 +273,6 @@
     @media (max-width: 580px) {
       :root { --header-height: 95px; }
       .brand { font-size: 14px; }
-      .nav-menu:last-of-type .nav-dropdown { left: auto; right: 0; }
       .hero { padding: 18.075px 0 0; }
       body:not(.listing-view):not(.reader-view) #bai-viet { --home-article-gap: 32.77px; }
       .hero-explore-link { padding: 10.5px; }
@@ -294,7 +301,7 @@
   <header class="header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html#trang-chu" aria-label="Tech2Do — về trang chủ"><img class="brand-logo" src="images/tech2do-logo.svg" alt="" width="308" height="100"></a>
-      <nav class="nav" aria-label="Điều hướng chính">
+      <nav class="nav" id="primary-nav" aria-label="Điều hướng chính">
         <a class="active" href="index.html#trang-chu">Trang chủ</a>
         <details class="nav-menu"><summary>Kiến thức</summary><div class="nav-dropdown" id="knowledge-menu"></div></details>
         <details class="nav-menu"><summary>Bài Học</summary><div class="nav-dropdown" id="learning-menu"></div></details>
@@ -303,6 +310,9 @@
       <div class="header-actions">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Đổi giao diện sáng/tối">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>
+        </button>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Mở menu điều hướng" aria-controls="primary-nav" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
@@ -922,17 +932,35 @@
       addMenuLink(learningMenu, series, "series", "hoc");
       lessonFilter.add(new Option(series, series));
     }
+    const nav = document.getElementById("primary-nav");
+    const navToggle = document.getElementById("nav-toggle");
+    function setNavOpen(open) {
+      nav.classList.toggle("is-open", open);
+      navToggle.setAttribute("aria-expanded", String(open));
+      navToggle.setAttribute("aria-label", open ? "Đóng menu điều hướng" : "Mở menu điều hướng");
+      if (!open) document.querySelectorAll(".nav-menu[open]").forEach(menu => { menu.open = false; });
+    }
+    navToggle.addEventListener("click", () => setNavOpen(!nav.classList.contains("is-open")));
     document.addEventListener("click", event => {
       document.querySelectorAll(".nav-menu[open]").forEach(menu => {
         if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
       });
+      if (nav.classList.contains("is-open") && ((!nav.contains(event.target) && !navToggle.contains(event.target)) || event.target.closest(".nav a"))) setNavOpen(false);
     });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      document.querySelectorAll(".nav-menu[open]").forEach(menu => {
+      const openMenus = document.querySelectorAll(".nav-menu[open]");
+      openMenus.forEach(menu => {
         menu.open = false;
         menu.querySelector("summary").focus();
       });
+      if (!openMenus.length && nav.classList.contains("is-open")) {
+        setNavOpen(false);
+        navToggle.focus();
+      }
+    });
+    window.matchMedia("(min-width: 701px)").addEventListener("change", event => {
+      if (event.matches) setNavOpen(false);
     });
     document.querySelectorAll(".nav-menu").forEach(menu => menu.addEventListener("toggle", () => {
       if (menu.open) document.querySelectorAll(".nav-menu").forEach(other => { if (other !== menu) other.open = false; });
@@ -965,7 +993,7 @@
       if (currentScrollY < 10 || currentScrollY < previousScrollY) document.body.classList.remove("header-hidden");
       else if (currentScrollY > previousScrollY) document.body.classList.add("header-hidden");
       if (document.body.classList.contains("header-hidden")) {
-        document.querySelectorAll(".nav-menu[open]").forEach(menu => { menu.open = false; });
+        setNavOpen(false);
         if (header.contains(document.activeElement)) document.activeElement.blur();
       }
       header.inert = document.body.classList.contains("header-hidden");
