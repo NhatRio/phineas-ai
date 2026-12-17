@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 import { get } from "node:http";
 import { createLocalAdminServer } from "../scripts/local-admin.mjs";
-import { readArticles, readHomepageSelection, readVisibility } from "../src/articles.js";
+import { readArticles, readCourseDescriptions, readHomepageSelection, readVisibility } from "../src/articles.js";
 import { makePasswordHash } from "../src/auth.js";
 
 const password = "test-only-password-at-least-20-characters";
@@ -21,8 +22,7 @@ async function login(base) {
 }
 
 test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn và phiên bản cũ", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "phineas-local-test-"));
-  const htmlPath = join(dir, "index.html");
+  const htmlPath = join(process.cwd(), `.phineas-local-test-${randomUUID()}.html`);
   await writeFile(htmlPath, await readFile(new URL("../index.html", import.meta.url)));
   const server = createLocalAdminServer({ htmlPath, authConfig });
   await new Promise((resolve, reject) => {
@@ -92,15 +92,23 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     assert.equal(stored[0].title, "Đã sửa");
     assert.equal(stored[0].publishedAt, publishedAt);
     const revision = await (await fetch(`${base}/admin/api/articles`)).json();
-    const lesson = { ...article, id: "hoc-local", kind: "lesson", series: "Series thử", lessonOrder: "2" };
+    const lesson = { ...article, id: "hoc-local", kind: "lesson", series: "Series thử", lessonTopic: "Claude", lessonOrder: "2" };
     const lessonPreview = await fetch(`${base}/admin/api/preview`, {
       method: "POST", headers: { "Content-Type": "application/json", Origin: base }, body: JSON.stringify({ article: lesson })
     });
-    assert.equal((await lessonPreview.json()).article.series, "Series thử");
+    const previewLesson = (await lessonPreview.json()).article;
+    assert.equal(previewLesson.series, "Series thử");
+    assert.equal(previewLesson.lessonTopic, "Claude");
+    const invalidPreview = await fetch(`${base}/admin/api/preview`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: base }, body: JSON.stringify({ article: { ...lesson, lessonTopic: "" } })
+    });
+    assert.equal(invalidPreview.status, 400);
+    assert.match((await invalidPreview.json()).error, /chủ đề bài học/);
     assert.equal((await post({ sha: revision.sha, originalId: null, article: lesson })).status, 200);
     stored = readArticles(await readFile(htmlPath, "utf8"));
     assert.equal(stored[0].kind, "lesson");
     assert.equal(stored[0].series, "Series thử");
+    assert.equal(stored[0].lessonTopic, "Claude");
     assert.equal(stored[0].lessonOrder, 2);
     const homepageRevision = await (await fetch(`${base}/admin/api/articles`)).json();
     const saveHomepage = (body, origin = base) => fetch(`${base}/admin/api/homepage`, {
@@ -113,7 +121,7 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
     assert.deepEqual(readHomepageSelection(await readFile(htmlPath, "utf8")), [article.id]);
     assert.equal((await saveHomepage(homepageInput)).status, 409);
     const beforeConversion = await (await fetch(`${base}/admin/api/articles`)).json();
-    assert.equal((await post({ sha: beforeConversion.sha, originalId: article.id, article: { ...article, title: "Đã sửa", kind: "lesson", series: "Series thử", lessonOrder: "1" } })).status, 200);
+    assert.equal((await post({ sha: beforeConversion.sha, originalId: article.id, article: { ...article, title: "Đã sửa", kind: "lesson", series: "Series thử", lessonTopic: "Claude", lessonOrder: "1" } })).status, 200);
     assert.deepEqual(readHomepageSelection(await readFile(htmlPath, "utf8")), []);
     const beforeVisibility = await (await fetch(`${base}/admin/api/articles`)).json();
     const visibilityInput = { sha: beforeVisibility.sha, type: "categories", value: "Dữ liệu", hidden: true };
@@ -131,15 +139,41 @@ test("quản trị local lưu vào tệp, từ chối yêu cầu không an toàn
       changeVisibility({ sha: visibilitySha, type: "articles", value: lesson.id, hidden: true })
     ]);
     assert.deepEqual(concurrentVisibility.map(response => response.status).sort(), [200, 409]);
-    const currentHtml = await readFile(htmlPath, "utf8");
     const latest = await (await fetch(`${base}/admin/api/articles`)).json();
-    await writeFile(htmlPath, `${currentHtml}\n`);
-    assert.equal((await post({ ...edit, sha: latest.sha })).status, 409);
+    const conflict = await post({ sha: latest.sha, originalId: null, article: { ...lesson, id: "hoc-khac", lessonTopic: "Agentic AI" } });
+    assert.equal(conflict.status, 400);
+    assert.match((await conflict.json()).error, /cùng series.*cùng chủ đề/);
+    const changeTopic = (revision, lessonTopic, origin = base) => fetch(`${base}/admin/api/series-topic`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ sha: revision, series: "Series thử", lessonTopic })
+    });
+    assert.equal((await changeTopic(latest.sha, "Agentic AI", "https://attacker.example")).status, 403);
+    assert.equal((await changeTopic(loaded.sha, "Agentic AI")).status, 409);
+    assert.equal((await changeTopic(latest.sha, "Sai")).status, 400);
+    const changedTopic = await changeTopic(latest.sha, "Agentic AI");
+    assert.equal(changedTopic.status, 200);
+    const topicSha = (await changedTopic.json()).sha;
+    const currentHtml = await readFile(htmlPath, "utf8");
+    assert.deepEqual(readArticles(currentHtml).filter(item => item.series === "Series thử").map(item => item.lessonTopic), ["Agentic AI", "Agentic AI"]);
+    assert.equal((await changeTopic(latest.sha, "Claude")).status, 409);
+    const changeDescription = (revision, description, origin = base) => fetch(`${base}/admin/api/course-description`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ sha: revision, series: "Series thử", description })
+    });
+    assert.equal((await changeDescription(topicSha, "Giới thiệu", "https://attacker.example")).status, 403);
+    assert.equal((await changeDescription(latest.sha, "Giới thiệu")).status, 409);
+    const savedDescription = await changeDescription(topicSha, "Giới thiệu local");
+    assert.equal(savedDescription.status, 200);
+    const descriptionSha = (await savedDescription.json()).sha;
+    const describedHtml = await readFile(htmlPath, "utf8");
+    assert.equal(readCourseDescriptions(describedHtml).find(item => item.series === "Series thử").description, "Giới thiệu local");
+    assert.equal((await changeDescription(topicSha, "Khác")).status, 409);
+    await writeFile(htmlPath, `${describedHtml}\n`);
+    assert.equal((await post({ ...edit, sha: descriptionSha })).status, 409);
     assert.match(await (await fetch(`${base}/`)).text(), /Đã sửa/);
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     await unlink(htmlPath);
-    await rmdir(dir);
   }
 });
 

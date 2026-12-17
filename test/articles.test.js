@@ -1,11 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "../src/articles.js";
+import { prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "../src/articles.js";
 import worker, { DraftStore } from "../src/worker.js";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const originalArticles = readArticles(html);
+
+test("giới thiệu khóa học được lưu an toàn, có thể sửa và xóa", () => {
+  const series = "Claude Căn Bản";
+  const initial = readCourseDescriptions(html);
+  assert.equal(initial.length, 4);
+  const text = "Giới thiệu </script> & ví dụ";
+  const updated = updateCourseDescription(html, series, `  ${text}  `);
+  assert.equal(readCourseDescriptions(updated).find(item => item.series === series).description, text);
+  assert.ok(!updated.includes(text));
+  assert.deepEqual(readArticles(updated), originalArticles);
+  assert.deepEqual(readVisibility(updated), readVisibility(html));
+  assert.equal(updateCourseDescription(updated, series, text), updated);
+  const cleared = updateCourseDescription(updated, series, " ");
+  assert.equal(readCourseDescriptions(cleared).some(item => item.series === series), false);
+  assert.throws(() => updateCourseDescription(html, "Không có", "Nội dung"), /Không tìm thấy/);
+  assert.throws(() => updateCourseDescription(html, series, "x".repeat(251)), /không hợp lệ/);
+  assert.throws(() => readCourseDescriptions(html.replace("// COURSE_DESCRIPTIONS_END", "// OTHER_END")), /Không tìm thấy/);
+});
 
 test("các chủ đề mới trên banner có bài kiến thức hợp lệ", () => {
   for (const [id, category] of [
@@ -203,19 +221,50 @@ test("chủ đề mới được lưu an toàn và dùng lại khi sửa", () =>
 });
 
 test("bài học giữ series và thứ tự khi lưu, sửa và chuyển loại", () => {
-  const input = { id: "bai-hoc-moi", title: "Bài học", excerpt: "Giới thiệu", category: "AI căn bản", minutes: 3, body: "<p>Nội dung</p>", kind: "lesson", series: "Series mới", lessonOrder: "2" };
+  const input = { id: "bai-hoc-moi", title: "Bài học", excerpt: "Giới thiệu", category: "AI căn bản", minutes: 3, body: "<p>Nội dung</p>", kind: "lesson", series: "Series mới", lessonTopic: "Claude", lessonOrder: "2" };
   const article = prepareArticle(input).article;
   assert.equal(article.kind, "lesson");
   assert.equal(article.series, "Series mới");
+  assert.equal(article.lessonTopic, "Claude");
   assert.equal(article.lessonOrder, 2);
   assert.deepEqual(readArticles(writeArticles(html, [article]))[0], article);
-  const { kind, series, lessonOrder, ...legacyInput } = input;
+  const { kind, series, lessonTopic, lessonOrder, ...legacyInput } = input;
   assert.equal(prepareArticle(legacyInput, article).article.series, "Series mới");
   assert.equal(prepareArticle({ ...input, kind: "article" }, article).article.series, undefined);
+  assert.equal(prepareArticle({ ...input, kind: "article" }, article).article.lessonTopic, undefined);
+  for (const topic of ["Agentic AI", "Claude", "Vibe Coding", "Xử Lý Dữ Liệu"]) assert.equal(prepareArticle({ ...input, lessonTopic: topic }).article.lessonTopic, topic);
+  for (const topic of [undefined, "", "claude", " Claude", null, 1]) assert.throws(() => prepareArticle({ ...input, lessonTopic: topic }), /chủ đề bài học/);
+  assert.throws(() => prepareArticle({ ...input, lessonTopic: null }, article), /chủ đề bài học/);
+  assert.throws(() => prepareArticle(legacyInput, { ...article, lessonTopic: undefined }), /chủ đề bài học/);
   assert.throws(() => prepareArticle({ ...input, series: "Tất cả" }), /Series/);
   assert.throws(() => prepareArticle({ ...input, lessonOrder: "0" }), /Thứ tự/);
   assert.throws(() => prepareArticle({ ...input, lessonOrder: "1.5" }), /Thứ tự/);
   assert.throws(() => prepareArticle({ ...input, kind: "unknown" }), /Loại nội dung/);
+});
+
+test("chủ đề series không xung đột với bài khác, kể cả dữ liệu cũ", () => {
+  const lesson = { kind: "lesson", series: "Khóa học", lessonTopic: "Claude" };
+  const legacy = { ...lesson, lessonTopic: undefined };
+  assert.doesNotThrow(() => validateLessonSeriesTopic(lesson, [legacy, lesson]));
+  assert.doesNotThrow(() => validateLessonSeriesTopic({ ...lesson, lessonTopic: "Agentic AI" }, [legacy, lesson], 1));
+  assert.throws(() => validateLessonSeriesTopic({ ...lesson, lessonTopic: "Agentic AI" }, [legacy, lesson]), /cùng series.*cùng chủ đề/);
+  assert.doesNotThrow(() => validateLessonSeriesTopic({ ...lesson, series: "Khóa khác" }, [lesson]));
+});
+
+test("đổi chủ đề cả series giữ bài khác và cập nhật cả bài cũ", () => {
+  const lessons = [
+    { id: "hoc-1", kind: "lesson", series: "Khóa học", lessonTopic: "Claude" },
+    { id: "hoc-2", kind: "lesson", series: "Khóa học" },
+    { id: "hoc-3", kind: "lesson", series: "Khóa khác", lessonTopic: "Claude" },
+    { id: "bai-viet", series: "Khóa học" }
+  ];
+  const source = writeArticles(html, lessons);
+  const updated = updateSeriesLessonTopic(source, "Khóa học", "Vibe Coding");
+  assert.deepEqual(readArticles(updated), [{ ...lessons[0], lessonTopic: "Vibe Coding" }, { ...lessons[1], lessonTopic: "Vibe Coding" }, lessons[2], lessons[3]]);
+  assert.deepEqual(readVisibility(updated), readVisibility(source));
+  assert.equal(updateSeriesLessonTopic(updated, "Khóa học", "Vibe Coding"), updated);
+  assert.throws(() => updateSeriesLessonTopic(source, "Khóa học", "claude"), /không hợp lệ/);
+  assert.throws(() => updateSeriesLessonTopic(source, "Không có", "Claude"), /Không tìm thấy/);
 });
 
 test("bốn series ban đầu đều có ba bài học hợp lệ", () => {
@@ -226,7 +275,8 @@ test("bốn series ban đầu đều có ba bài học hợp lệ", () => {
     const series = lessons.filter(article => article.series === name).sort((a, b) => a.lessonOrder - b.lessonOrder);
     assert.deepEqual(series.map(article => article.lessonOrder), [1, 2, 3]);
     for (const article of series) {
-      const prepared = prepareArticle({ ...article, minutes: parseInt(article.time, 10) }, article);
+      const topics = { "Claude Căn Bản": "Claude", "Agentic AI Căn Bản": "Agentic AI", "Xử Lý Dữ Liệu Căn Bản": "Xử Lý Dữ Liệu", "Vibe Coding Căn Bản": "Vibe Coding" };
+      const prepared = prepareArticle({ ...article, lessonTopic: article.lessonTopic || topics[name], minutes: parseInt(article.time, 10) }, article);
       assert.equal(prepared.sanitized, false);
       assert.equal(prepared.article.body, article.body);
     }
@@ -269,11 +319,14 @@ test("bản nháp Cloudflare kiểm tra phiên bản và giữ nội dung chưa 
   assert.equal((await (await call("GET")).json()).drafts.length, 1);
   assert.equal((await call("DELETE", { id: draft.id, version: 1 })).status, 200);
   assert.equal((await (await call("GET")).json()).drafts.length, 0);
-  const lessonDraft = { ...draft, article: { ...draft.article, kind: "lesson", series: "Series mới", lessonOrder: "2" } };
+  const lessonDraft = { ...draft, article: { ...draft.article, kind: "lesson", series: "Series mới", lessonTopic: "Claude", lessonOrder: "2" } };
   const savedLesson = await (await call("PUT", lessonDraft)).json();
   assert.equal(savedLesson.draft.article.series, "Series mới");
+  assert.equal(savedLesson.draft.article.lessonTopic, "Claude");
   assert.equal(savedLesson.draft.article.lessonOrder, "2");
   assert.equal((await call("PUT", { ...lessonDraft, version: 1, article: { ...lessonDraft.article, lessonOrder: 2 } })).status, 400);
+  assert.equal((await call("PUT", { ...lessonDraft, version: 1, article: { ...lessonDraft.article, lessonTopic: "" } })).status, 200);
+  assert.equal((await call("PUT", { ...lessonDraft, version: 2, article: { ...lessonDraft.article, lessonTopic: 1 } })).status, 400);
 });
 
 test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi đè GitHub", async () => {
@@ -284,6 +337,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     ASSETS: { fetch: async request => { assetPaths.push(new URL(request.url).pathname); return new Response("asset"); } }
   };
   let sha = "a".repeat(40);
+  let version = 0;
   let content = html;
   for (const [type, values] of Object.entries(readVisibility(content))) {
     for (const value of values) content = updateVisibility(content, { type, value, hidden: false });
@@ -296,7 +350,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
       const request = JSON.parse(options.body);
       assert.equal(request.sha, sha);
       content = Buffer.from(request.content, "base64").toString("utf8");
-      sha = "b".repeat(40);
+      sha = (++version).toString(16).padStart(40, "0");
       return Response.json({ content: { sha } });
     }
     return Response.json({ type: "file", encoding: "base64", content: Buffer.from(content).toString("base64"), sha });
@@ -313,6 +367,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal((await call("/admin/api/articles")).status, 401);
     assert.equal((await call("/admin/api/visibility", { method: "POST" })).status, 401);
     assert.equal((await call("/admin/api/homepage", { method: "POST" })).status, 401);
+    assert.equal((await call("/admin/api/course-description", { method: "POST" })).status, 401);
     assert.equal((await call("/admin/api/drafts")).status, 401);
     const loginPage = await call("/admin/login");
     assert.equal(loginPage.status, 200);
@@ -331,6 +386,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal(loaded.articles.length, originalArticles.length);
     assert.deepEqual(loaded.visibility, { articles: [], categories: [], series: [] });
     assert.deepEqual(loaded.homepageSelection, []);
+    assert.deepEqual(loaded.courseDescriptions, readCourseDescriptions(content));
     const article = { id: "bai-moi", title: "Bài mới", category: "Dữ liệu", excerpt: "Nội dung", minutes: 5, body: "<p>Xin chào</p>" };
     const preview = (origin, authHeaders = headers) => call("/admin/api/preview", { method: "POST", headers: { ...authHeaders, "Content-Type": "application/json", Origin: origin }, body: JSON.stringify({ article: { ...article, body: "<p>Nháp</p><script>alert(1)</script>" } }) });
     assert.equal((await preview(base, {})).status, 401);
@@ -344,6 +400,41 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal(readArticles(content)[0].title, "Bài mới");
     assert.ok(Number.isFinite(Date.parse(readArticles(content)[0].publishedAt)));
     assert.equal((await post(base, loaded.sha)).status, 409);
+    const lesson = { ...article, id: "bai-hoc-worker", kind: "lesson", series: "Series worker", lessonTopic: "Claude", lessonOrder: "1" };
+    const saveLesson = (candidate, originalId = null) => call("/admin/api/articles", { method: "POST", headers: { ...headers, "Content-Type": "application/json", Origin: base }, body: JSON.stringify({ sha, originalId, article: candidate }) });
+    assert.equal((await saveLesson(lesson)).status, 200);
+    assert.equal(readArticles(content)[0].lessonTopic, "Claude");
+    const conflict = await saveLesson({ ...lesson, id: "bai-hoc-khac", lessonTopic: "Agentic AI" });
+    assert.equal(conflict.status, 400);
+    assert.match((await conflict.json()).error, /cùng series.*cùng chủ đề/);
+    assert.equal((await saveLesson({ ...lesson, lessonTopic: "Agentic AI" }, lesson.id)).status, 200);
+    assert.equal((await saveLesson({ ...lesson, id: "bai-hoc-thu-hai", lessonTopic: "Agentic AI" })).status, 200);
+    content = updateVisibility(content, { type: "series", value: lesson.series, hidden: true });
+    const changeTopic = (revision, series, lessonTopic, origin = base) => call("/admin/api/series-topic", {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ sha: revision, series, lessonTopic })
+    });
+    assert.equal((await changeTopic(sha, lesson.series, "Claude", "https://other.example")).status, 403);
+    assert.equal((await changeTopic(loaded.sha, lesson.series, "Claude")).status, 409);
+    assert.equal((await changeTopic(sha, lesson.series, "không hợp lệ")).status, 400);
+    assert.equal((await changeTopic(sha, "Không có", "Claude")).status, 400);
+    assert.equal((await changeTopic(sha, lesson.series, "Claude")).status, 200);
+    assert.deepEqual(readArticles(content).filter(item => item.series === lesson.series).map(item => item.lessonTopic), ["Claude", "Claude"]);
+    assert.ok(readVisibility(content).series.includes(lesson.series));
+    const unchangedSha = sha;
+    assert.equal((await changeTopic(sha, lesson.series, "Claude")).status, 200);
+    assert.equal(sha, unchangedSha);
+    const changeDescription = (revision, description, origin = base) => call("/admin/api/course-description", {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ sha: revision, series: lesson.series, description })
+    });
+    assert.equal((await changeDescription(sha, "Giới thiệu", "https://other.example")).status, 403);
+    assert.equal((await changeDescription(loaded.sha, "Giới thiệu")).status, 409);
+    assert.equal((await changeDescription(sha, "x".repeat(251))).status, 400);
+    const descriptionResponse = await changeDescription(sha, "Giới thiệu khóa học");
+    assert.equal(descriptionResponse.status, 200);
+    assert.equal((await descriptionResponse.json()).courseDescriptions.find(item => item.series === lesson.series).description, "Giới thiệu khóa học");
+    assert.equal(readCourseDescriptions(content).find(item => item.series === lesson.series).description, "Giới thiệu khóa học");
     const changeVisibility = (origin, revision) => call("/admin/api/visibility", {
       method: "POST", headers: { ...headers, "Content-Type": "application/json", Origin: origin },
       body: JSON.stringify({ sha: revision, type: "articles", value: article.id, hidden: true })

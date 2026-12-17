@@ -29,6 +29,12 @@ const imageStatus = document.getElementById("image-status");
 const imageUpload = document.getElementById("image-upload");
 const previewButton = document.getElementById("preview");
 const visibilityManager = document.getElementById("visibility-manager");
+const seriesTopicManager = document.getElementById("series-topic-manager");
+const seriesTopicSeries = document.getElementById("series-topic-series");
+const seriesTopicValue = document.getElementById("series-topic-value");
+const courseDescriptionManager = document.getElementById("course-description-manager");
+const courseDescriptionSeries = document.getElementById("course-description-series");
+const courseDescription = document.getElementById("course-description");
 const homepageManager = document.getElementById("homepage-manager");
 const homepageList = document.getElementById("homepage-list");
 const field = name => form.elements.namedItem(name);
@@ -42,6 +48,7 @@ const listColors = {
 let articles = [];
 let visibilityState = null;
 let homepageSelection = [];
+let courseDescriptions = [];
 let sha = null;
 let originalId = null;
 let dirty = false;
@@ -127,7 +134,7 @@ function removeLocalDraft(id) {
 
 function draftSnapshot() {
   const article = {};
-  for (const name of ["id", "title", "category", "kind", "series", "lessonOrder", "excerpt", "minutes", "body", "image", "imageAlt"]) article[name] = field(name).value;
+  for (const name of ["id", "title", "category", "kind", "series", "lessonTopic", "lessonOrder", "excerpt", "minutes", "body", "image", "imageAlt"]) article[name] = field(name).value;
   return { ...currentDraft, originalId, baseSha: editSha, idEdited, article, imageChoice: imageChoice.value, imageDescription: imageDescription.value, pendingCategory: document.getElementById("new-category").value, updatedAt: new Date().toISOString(), unsynced: !localStorageMode };
 }
 
@@ -346,19 +353,47 @@ function addCategoryOption(category) {
 function updateLessonFields() {
   const isLesson = field("kind").value === "lesson";
   heading.textContent = originalId ? (isLesson ? "Chỉnh sửa bài học" : "Chỉnh sửa bài viết") : (isLesson ? "Bài học mới" : "Bài viết mới");
-  for (const name of ["series", "lessonOrder"]) {
+  for (const [name, id] of [["series", "series-field"], ["lessonTopic", "lesson-topic-field"], ["lessonOrder", "lesson-order-field"]]) {
     field(name).disabled = !isLesson;
-    document.getElementById(name === "series" ? "series-field" : "lesson-order-field").hidden = !isLesson;
+    document.getElementById(id).hidden = !isLesson;
   }
+}
+
+function restoreLessonFields(article) {
+  field("kind").value = article.kind || "article";
+  field("series").value = article.series || "";
+  field("lessonTopic").value = article.lessonTopic || "";
+  field("lessonOrder").value = article.lessonOrder || "";
 }
 
 function updateSeriesOptions() {
   const options = document.getElementById("series-options");
   options.replaceChildren();
-  for (const name of new Set(articles.filter(article => article.kind === "lesson").map(article => article.series))) {
+  const selectedSeries = seriesTopicSeries.value;
+  const selectedCourse = courseDescriptionSeries.value;
+  seriesTopicSeries.replaceChildren(new Option("Chọn series", ""));
+  courseDescriptionSeries.replaceChildren(new Option("Chọn khóa học", ""));
+  for (const name of new Set(articles.filter(article => article.kind === "lesson" && article.series).map(article => article.series))) {
     options.append(new Option(name, name));
+    seriesTopicSeries.add(new Option(name, name));
+    courseDescriptionSeries.add(new Option(name, name));
   }
+  seriesTopicSeries.value = selectedSeries;
+  courseDescriptionSeries.value = selectedCourse;
+  updateSelectedSeriesTopic();
+  updateSelectedCourseDescription();
 }
+
+function updateSelectedSeriesTopic() {
+  const topics = new Set(articles.filter(article => article.kind === "lesson" && article.series === seriesTopicSeries.value).map(article => article.lessonTopic || ""));
+  seriesTopicValue.value = topics.size === 1 ? [...topics][0] : "";
+}
+
+seriesTopicSeries.addEventListener("change", updateSelectedSeriesTopic);
+function updateSelectedCourseDescription() {
+  courseDescription.value = courseDescriptions.find(item => item.series === courseDescriptionSeries.value)?.description || "";
+}
+courseDescriptionSeries.addEventListener("change", updateSelectedCourseDescription);
 
 field("kind").addEventListener("change", updateLessonFields);
 
@@ -430,6 +465,8 @@ function setBusy(isBusy) {
   form.inert = isBusy;
   list.inert = isBusy;
   visibilityManager.inert = isBusy || !sha;
+  seriesTopicManager.inert = isBusy || !sha;
+  courseDescriptionManager.inert = isBusy || !sha;
   homepageManager.inert = isBusy || !sha;
   [categoryFilter, seriesFilter, visibilityFilter].forEach(select => { select.disabled = isBusy || !sha; });
 }
@@ -649,6 +686,53 @@ function renderHomepageSelection() {
   document.getElementById("homepage-count").textContent = `Đã chọn ${homepageSelection.length}/5 bài viết.`;
 }
 
+document.getElementById("save-series-topic").addEventListener("click", async () => {
+  if (busy || !sha) return;
+  const series = seriesTopicSeries.value;
+  const lessonTopic = seriesTopicValue.value;
+  if (!series || !lessonTopic) {
+    message("Hãy chọn series và chủ đề bài học.", "error");
+    return;
+  }
+  setBusy(true);
+  message("Đang cập nhật chủ đề cả series…");
+  try {
+    const result = await api({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sha, series, lessonTopic }) }, "/admin/api/series-topic");
+    sha = result.sha;
+    for (const article of articles) {
+      if (article.kind === "lesson" && article.series === series) article.lessonTopic = lessonTopic;
+    }
+    message(localStorageMode ? "Đã cập nhật toàn bộ bài học trên máy." : "Đã lưu toàn bộ bài học vào GitHub. Website cập nhật sau khi Cloudflare triển khai.", "success", "Đã đổi chủ đề series");
+  } catch (error) {
+    message(`Không đổi được chủ đề: ${error.message} Hãy tải lại danh sách trước khi thử lại.`, "error");
+  } finally {
+    setBusy(false);
+  }
+});
+
+document.getElementById("save-course-description").addEventListener("click", async () => {
+  if (busy || !sha) return;
+  if (!courseDescriptionSeries.value) {
+    message("Hãy chọn khóa học.", "error");
+    return;
+  }
+  setBusy(true);
+  message("Đang lưu giới thiệu khóa học…");
+  try {
+    const result = await api({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      sha, series: courseDescriptionSeries.value, description: courseDescription.value
+    }) }, "/admin/api/course-description");
+    sha = result.sha;
+    courseDescriptions = result.courseDescriptions;
+    updateSelectedCourseDescription();
+    message(localStorageMode ? "Đã cập nhật trên máy. Tải lại website để xem." : "Đã lưu vào GitHub. Website cập nhật sau khi Cloudflare triển khai.", "success", "Đã lưu giới thiệu");
+  } catch (error) {
+    message(`Không lưu được giới thiệu: ${error.message} Hãy tải lại danh sách trước khi thử lại.`, "error");
+  } finally {
+    setBusy(false);
+  }
+});
+
 document.getElementById("save-homepage").addEventListener("click", async () => {
   if (busy || !sha) return;
   setBusy(true);
@@ -725,18 +809,14 @@ async function openArticle(article = null, recovered = null) {
   if (article) {
     for (const name of ["title", "id", "category", "excerpt", "body"]) field(name).value = article[name];
     field("minutes").value = parseInt(article.time, 10);
-    field("kind").value = article.kind || "article";
-    field("series").value = article.series || "";
-    field("lessonOrder").value = article.lessonOrder || "";
+    restoreLessonFields(article);
   } else {
     field("body").value = "<p>Nội dung bài viết...</p>\n\n<h3>Tiêu đề mục</h3>\n<p>Nội dung tiếp theo...</p>";
   }
   if (recovered) {
     for (const name of ["title", "id", "excerpt", "minutes", "body", "image", "imageAlt"]) field(name).value = recovered.article[name];
     field("category").value = addCategoryOption(recovered.article.category);
-    field("kind").value = recovered.article.kind || "article";
-    field("series").value = recovered.article.series || "";
-    field("lessonOrder").value = recovered.article.lessonOrder || "";
+    restoreLessonFields({ ...recovered.article, lessonTopic: recovered.article.lessonTopic ?? article?.lessonTopic });
     imageChoice.value = recovered.imageChoice || "";
     imageDescription.value = recovered.imageDescription || "";
     document.getElementById("new-category").value = recovered.pendingCategory || "";
@@ -858,10 +938,12 @@ async function loadArticles() {
     const data = await api();
     if (!data.visibility || !["articles", "categories", "series"].every(key => Array.isArray(data.visibility[key]))) throw new Error("Không tải được trạng thái hiển thị.");
     if (!Array.isArray(data.homepageSelection)) throw new Error("Không tải được lựa chọn trang chủ.");
+    if (!Array.isArray(data.courseDescriptions)) throw new Error("Không tải được giới thiệu khóa học.");
     articles = data.articles;
     sha = data.sha;
     visibilityState = data.visibility;
     homepageSelection = data.homepageSelection;
+    courseDescriptions = data.courseDescriptions;
     updateLibraryFilters();
     for (const article of articles) addCategoryOption(article.category);
     updateSeriesOptions();

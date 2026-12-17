@@ -1,5 +1,5 @@
 import { AuthStore } from "./auth.js";
-import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "./articles.js";
+import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "./articles.js";
 
 export { AuthStore };
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -89,7 +89,7 @@ function validDraft(input) {
       typeof input.idEdited !== "boolean" || !input.article || typeof input.article !== "object" || Array.isArray(input.article)) return false;
   const limits = { id: 80, title: 180, category: 50, excerpt: 500, minutes: 10, body: 50000, image: 200, imageAlt: 500 };
   return Object.entries(limits).every(([name, limit]) => typeof input.article[name] === "string" && input.article[name].length <= limit) &&
-    ["kind", "series", "lessonOrder"].every(name => input.article[name] === undefined || (typeof input.article[name] === "string" && input.article[name].length <= ({ kind: 10, series: 80, lessonOrder: 10 })[name])) &&
+    ["kind", "series", "lessonTopic", "lessonOrder"].every(name => input.article[name] === undefined || (typeof input.article[name] === "string" && input.article[name].length <= ({ kind: 10, series: 80, lessonTopic: 20, lessonOrder: 10 })[name])) &&
     typeof input.imageChoice === "string" && input.imageChoice.length <= 200 &&
     typeof input.imageDescription === "string" && input.imageDescription.length <= 500 &&
     typeof input.pendingCategory === "string" && input.pendingCategory.length <= 50;
@@ -151,6 +151,7 @@ async function saveArticle(request, env) {
   let prepared;
   try {
     prepared = prepareArticle(input.article, index < 0 ? null : articles[index]);
+    validateLessonSeriesTopic(prepared.article, articles, index);
   } catch (error) {
     return json({ error: error.message }, 400);
   }
@@ -226,6 +227,48 @@ async function saveHomepageSelection(request, env) {
   return json({ sha, homepageSelection: readHomepageSelection(updated) });
 }
 
+async function saveSeriesTopic(request, env) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
+  let input;
+  try {
+    input = await readJson(request);
+  } catch (error) {
+    return json({ error: `Dữ liệu không hợp lệ: ${error.message}` }, 400);
+  }
+  if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json({ error: "Thiếu phiên bản tệp." }, 400);
+  const file = await loadFile(env);
+  if (file.sha !== input.sha) return json({ error: "Tệp đã thay đổi trên GitHub. Hãy tải lại trước khi lưu để tránh ghi đè." }, 409);
+  let updated;
+  try {
+    updated = updateSeriesLessonTopic(file.html, input.series, input.lessonTopic);
+  } catch (error) {
+    return json({ error: error.message }, 400);
+  }
+  const sha = updated === file.html ? file.sha : await saveGithubHtml(env, file, updated, "Cập nhật chủ đề series");
+  return json({ sha });
+}
+
+async function saveCourseDescription(request, env) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
+  let input;
+  try {
+    input = await readJson(request);
+  } catch (error) {
+    return json({ error: `Dữ liệu không hợp lệ: ${error.message}` }, 400);
+  }
+  if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json({ error: "Thiếu phiên bản tệp." }, 400);
+  const file = await loadFile(env);
+  if (file.sha !== input.sha) return json({ error: "Tệp đã thay đổi trên GitHub. Hãy tải lại trước khi lưu để tránh ghi đè." }, 409);
+  let updated;
+  try {
+    updated = updateCourseDescription(file.html, input.series, input.description);
+  } catch (error) {
+    return json({ error: error.message }, 400);
+  }
+  const sha = updated === file.html ? file.sha : await saveGithubHtml(env, file, updated, "Cập nhật giới thiệu khóa học");
+  return json({ sha, courseDescriptions: readCourseDescriptions(updated) });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -272,7 +315,7 @@ export default {
       if (url.pathname === "/admin/api/articles") {
         if (request.method === "GET") {
           const file = await loadFile(env);
-          return json({ sha: file.sha, articles: readArticles(file.html), visibility: readVisibility(file.html), homepageSelection: readHomepageSelection(file.html), draftScope: await draftScopeFor(identity) });
+          return json({ sha: file.sha, articles: readArticles(file.html), visibility: readVisibility(file.html), homepageSelection: readHomepageSelection(file.html), courseDescriptions: readCourseDescriptions(file.html), draftScope: await draftScopeFor(identity) });
         }
         if (request.method === "POST") return await saveArticle(request, env);
         return json({ error: "Phương thức không được hỗ trợ." }, 405);
@@ -283,6 +326,14 @@ export default {
       }
       if (url.pathname === "/admin/api/homepage") {
         if (request.method === "POST") return await saveHomepageSelection(request, env);
+        return json({ error: "Phương thức không được hỗ trợ." }, 405);
+      }
+      if (url.pathname === "/admin/api/series-topic") {
+        if (request.method === "POST") return await saveSeriesTopic(request, env);
+        return json({ error: "Phương thức không được hỗ trợ." }, 405);
+      }
+      if (url.pathname === "/admin/api/course-description") {
+        if (request.method === "POST") return await saveCourseDescription(request, env);
         return json({ error: "Phương thức không được hỗ trợ." }, 405);
       }
       if (request.method !== "GET" || !["/admin/", "/admin/index.html", "/admin/app.js", ...loginAssets].includes(url.pathname)) {

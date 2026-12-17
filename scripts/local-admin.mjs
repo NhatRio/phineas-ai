@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readHomepageSelection, readVisibility, updateHomepageSelection, updateVisibility, writeArticles } from "../src/articles.js";
+import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "../src/articles.js";
 import { AuthStore } from "../src/auth.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -160,7 +160,7 @@ export function createLocalAdminServer({ htmlPath = defaultHtmlPath, imagesPath 
       if (pathname === "/admin/api/articles") {
         if (request.method === "GET") {
           const html = await readFile(htmlPath, "utf8");
-          return json(response, 200, { sha: digest(html), articles: readArticles(html), visibility: readVisibility(html), homepageSelection: readHomepageSelection(html), storage: "local" });
+          return json(response, 200, { sha: digest(html), articles: readArticles(html), visibility: readVisibility(html), homepageSelection: readHomepageSelection(html), courseDescriptions: readCourseDescriptions(html), storage: "local" });
         }
         if (request.method !== "POST") return json(response, 405, { error: "Phương thức không được hỗ trợ." });
         if (request.headers.origin !== `http://${host}`) return json(response, 403, { error: "Nguồn yêu cầu không hợp lệ." });
@@ -182,6 +182,7 @@ export function createLocalAdminServer({ htmlPath = defaultHtmlPath, imagesPath 
           let prepared;
           try {
             prepared = prepareArticle(input.article, index < 0 ? null : articles[index]);
+            validateLessonSeriesTopic(prepared.article, articles, index);
           } catch (error) {
             return json(response, 400, { error: error.message });
           }
@@ -224,6 +225,60 @@ export function createLocalAdminServer({ htmlPath = defaultHtmlPath, imagesPath 
           }
           if (updated !== html) await writeHtml(updated);
           return json(response, 200, { sha: digest(updated), visibility: readVisibility(updated) });
+        };
+        const result = pendingSave.then(save);
+        pendingSave = result.catch(() => {});
+        await result;
+        return;
+      }
+      if (pathname === "/admin/api/series-topic") {
+        if (request.method !== "POST") return json(response, 405, { error: "Phương thức không được hỗ trợ." });
+        if (request.headers.origin !== `http://${host}`) return json(response, 403, { error: "Nguồn yêu cầu không hợp lệ." });
+        let input;
+        try {
+          input = await readJson(request);
+        } catch (error) {
+          return json(response, 400, { error: `Dữ liệu không hợp lệ: ${error.message}` });
+        }
+        if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json(response, 400, { error: "Thiếu phiên bản tệp." });
+        const save = async () => {
+          const html = await readFile(htmlPath, "utf8");
+          if (digest(html) !== input.sha) return json(response, 409, { error: "Tệp trên máy đã thay đổi. Hãy tải lại trước khi lưu để tránh ghi đè." });
+          let updated;
+          try {
+            updated = updateSeriesLessonTopic(html, input.series, input.lessonTopic);
+          } catch (error) {
+            return json(response, 400, { error: error.message });
+          }
+          if (updated !== html) await writeHtml(updated);
+          return json(response, 200, { sha: digest(updated) });
+        };
+        const result = pendingSave.then(save);
+        pendingSave = result.catch(() => {});
+        await result;
+        return;
+      }
+      if (pathname === "/admin/api/course-description") {
+        if (request.method !== "POST") return json(response, 405, { error: "Phương thức không được hỗ trợ." });
+        if (request.headers.origin !== `http://${host}`) return json(response, 403, { error: "Nguồn yêu cầu không hợp lệ." });
+        let input;
+        try {
+          input = await readJson(request);
+        } catch (error) {
+          return json(response, 400, { error: `Dữ liệu không hợp lệ: ${error.message}` });
+        }
+        if (!input || typeof input !== "object" || !/^[a-f0-9]{40}$/i.test(input.sha || "")) return json(response, 400, { error: "Thiếu phiên bản tệp." });
+        const save = async () => {
+          const html = await readFile(htmlPath, "utf8");
+          if (digest(html) !== input.sha) return json(response, 409, { error: "Tệp trên máy đã thay đổi. Hãy tải lại trước khi lưu để tránh ghi đè." });
+          let updated;
+          try {
+            updated = updateCourseDescription(html, input.series, input.description);
+          } catch (error) {
+            return json(response, 400, { error: error.message });
+          }
+          if (updated !== html) await writeHtml(updated);
+          return json(response, 200, { sha: digest(updated), courseDescriptions: readCourseDescriptions(updated) });
         };
         const result = pendingSave.then(save);
         pendingSave = result.catch(() => {});

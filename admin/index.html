@@ -64,6 +64,24 @@
             <section aria-labelledby="visibility-series-title"><h3 id="visibility-series-title">Series</h3><div id="visibility-series"></div></section>
           </div>
         </details>
+        <details class="visibility-manager" id="series-topic-manager">
+          <summary>Đổi chủ đề của cả series</summary>
+          <p class="hint">Áp dụng cùng lúc cho mọi bài học trong series, kể cả bài đang ẩn và bài cũ chưa có chủ đề. Bản nháp cũ cần kiểm tra lại sau khi đổi.</p>
+          <div class="library-filters">
+            <label>Series<select id="series-topic-series"><option value="">Chọn series</option></select></label>
+            <label>Chủ đề bài học<select id="series-topic-value"><option value="">Chọn chủ đề bài học</option><option>Agentic AI</option><option>Claude</option><option>Vibe Coding</option><option>Xử Lý Dữ Liệu</option></select></label>
+          </div>
+          <button id="save-series-topic" class="primary" type="button">Đổi chủ đề cả series</button>
+        </details>
+        <details class="visibility-manager" id="course-description-manager">
+          <summary>Giới thiệu khóa học</summary>
+          <p class="hint">Giới thiệu xuất hiện trên thẻ khóa học. Để trống để dùng nội dung mặc định.</p>
+          <div class="library-filters">
+            <label>Khóa học<select id="course-description-series"><option value="">Chọn khóa học</option></select></label>
+            <label>Giới thiệu ngắn<textarea id="course-description" maxlength="250" rows="3" placeholder="Giới thiệu nội dung khóa học"></textarea></label>
+          </div>
+          <button id="save-course-description" class="primary" type="button">Lưu giới thiệu</button>
+        </details>
         <details class="visibility-manager" id="homepage-manager">
           <summary>Chọn bài viết cho trang chủ</summary>
           <p class="hint">Chọn tối đa 5 bài viết kiến thức. Bài đã chọn được ưu tiên; các vị trí còn lại lấy bài mới nhất. Bài đang ẩn sẽ không hiển thị và được thay bằng bài khác.</p>
@@ -94,6 +112,7 @@
             <label>Loại nội dung <span class="required">*</span><select name="kind"><option value="article">Bài viết kiến thức</option><option value="lesson">Bài học</option></select></label>
             <p class="hint wide">Thời điểm phát hành được ghi tự động khi lưu bài mới và không thay đổi khi chỉnh sửa.</p>
             <label id="series-field" hidden>Series <span class="required">*</span><input name="series" maxlength="80" list="series-options" placeholder="Chọn hoặc nhập tên series" required disabled><datalist id="series-options"></datalist><small>Nhập tên mới để tạo series khi lưu bài học.</small></label>
+            <label id="lesson-topic-field" hidden>Chủ đề bài học <span class="required">*</span><select name="lessonTopic" required disabled><option value="">Chọn chủ đề bài học</option><option>Agentic AI</option><option>Claude</option><option>Vibe Coding</option><option>Xử Lý Dữ Liệu</option></select><small>Các bài học trong cùng series phải cùng chủ đề, kể cả bài đang ẩn.</small></label>
             <label id="lesson-order-field" hidden>Thứ tự bài học <span class="required">*</span><input name="lessonOrder" type="number" min="1" max="9999" step="1" required disabled><small>Bài học được sắp xếp theo số thứ tự tăng dần.</small></label>
             <div><label for="category">Chủ đề <span class="required">*</span></label><select id="category" name="category" required><option>AI căn bản</option><option>Dữ liệu</option><option>Doanh nghiệp</option><option>Ứng dụng</option></select><details class="add-topic"><summary>+ Thêm chủ đề</summary><label for="new-category">Tên chủ đề mới</label><div class="topic-input"><input id="new-category" maxlength="50" placeholder="Ví dụ: Kỹ thuật dữ liệu"><button id="add-category" type="button" class="preview-button">Thêm</button></div><p id="category-status" class="hint" role="status"></p></details></div>
             <label class="wide">Mô tả ngắn <span class="required">*</span><textarea name="excerpt" maxlength="500" rows="3" required placeholder="Giới thiệu ngắn gọn điều người đọc sẽ khám phá..."></textarea></label>

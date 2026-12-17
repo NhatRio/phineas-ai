@@ -6,7 +6,10 @@ const VISIBILITY_START = "    // VISIBILITY_DATA_START";
 const VISIBILITY_END = "    // VISIBILITY_DATA_END";
 const HOMEPAGE_START = "    // HOMEPAGE_DATA_START";
 const HOMEPAGE_END = "    // HOMEPAGE_DATA_END";
+const COURSE_DESCRIPTIONS_START = "    // COURSE_DESCRIPTIONS_START";
+const COURSE_DESCRIPTIONS_END = "    // COURSE_DESCRIPTIONS_END";
 export const defaultCategories = ["AI căn bản", "Dữ liệu", "Doanh nghiệp", "Ứng dụng"];
+export const lessonTopics = ["Agentic AI", "Claude", "Vibe Coding", "Xử Lý Dữ Liệu"];
 export const imagePathPattern = /^images\/[a-z0-9][a-z0-9._-]{0,150}\.(?:png|jpe?g|gif|webp)$/i;
 export const heroImagePath = "images/ai_technology_banner.svg";
 export const logoImagePath = "images/tech2do-logo.svg";
@@ -130,6 +133,50 @@ export function updateHomepageSelection(html, selected) {
     JSON.stringify(selected).replace(/</g, "\\u003c") + ";" + newline + html.slice(end);
 }
 
+function findCourseDescriptionsBlock(html) {
+  const starts = [...html.matchAll(/^    \/\/ COURSE_DESCRIPTIONS_START\r?$/gm)];
+  const ends = [...html.matchAll(/^    \/\/ COURSE_DESCRIPTIONS_END\r?$/gm)];
+  if (starts.length !== 1 || ends.length !== 1 || starts[0].index >= ends[0].index) {
+    throw new Error("Không tìm thấy khối giới thiệu khóa học hợp lệ trong index.html.");
+  }
+  return { start: starts[0].index, end: ends[0].index };
+}
+
+export function readCourseDescriptions(html) {
+  const { start, end } = findCourseDescriptionsBlock(html);
+  const block = html.slice(start + COURSE_DESCRIPTIONS_START.length, end).trim();
+  const match = /^const courseDescriptions = ([\s\S]*);$/.exec(block);
+  if (!match) throw new Error("Khối giới thiệu khóa học không đúng định dạng.");
+  const descriptions = JSON.parse(match[1]);
+  if (!Array.isArray(descriptions) || descriptions.some(item => !item || typeof item !== "object" || Array.isArray(item) ||
+      typeof item.series !== "string" || !item.series.trim() || item.series.length > 80 ||
+      typeof item.description !== "string" || !item.description.trim() || item.description.length > 250) ||
+      new Set(descriptions.map(item => item.series)).size !== descriptions.length) {
+    throw new Error("Dữ liệu giới thiệu khóa học không hợp lệ.");
+  }
+  return descriptions;
+}
+
+export function updateCourseDescription(html, series, description) {
+  if (typeof series !== "string" || !series.trim() || series.length > 80 ||
+      typeof description !== "string" || description.length > 250) {
+    throw new Error("Khóa học hoặc phần giới thiệu không hợp lệ.");
+  }
+  if (!readArticles(html).some(article => article.kind === "lesson" && article.series === series)) {
+    throw new Error("Không tìm thấy khóa học.");
+  }
+  const descriptions = readCourseDescriptions(html);
+  const value = description.trim();
+  const current = descriptions.find(item => item.series === series);
+  if ((current?.description || "") === value) return html;
+  const updated = descriptions.filter(item => item.series !== series);
+  if (value) updated.push({ series, description: value });
+  const { start, end } = findCourseDescriptionsBlock(html);
+  const newline = html.includes("\r\n") ? "\r\n" : "\n";
+  return html.slice(0, start) + COURSE_DESCRIPTIONS_START + newline + "    const courseDescriptions = " +
+    JSON.stringify(updated).replace(/</g, "\\u003c") + ";" + newline + html.slice(end);
+}
+
 function requiredText(value, label, max) {
   if (typeof value !== "string" || !value.trim() || value.length > max) {
     throw new Error(`${label} phải có nội dung và không quá ${max} ký tự.`);
@@ -150,10 +197,13 @@ export function prepareArticle(input, previous) {
   if (kind === "lesson") {
     const series = requiredText(input.series ?? previous?.series, "Series", 80);
     if (/[\u0000-\u001f\u007f]/.test(series) || series.toLocaleLowerCase("vi") === "tất cả") throw new Error("Series không hợp lệ.");
+    const lessonTopic = input.lessonTopic === undefined ? previous?.lessonTopic : input.lessonTopic;
+    if (!lessonTopics.includes(lessonTopic)) throw new Error("Hãy chọn chủ đề bài học hợp lệ.");
     const lessonOrder = Number(input.lessonOrder ?? previous?.lessonOrder);
     if (!Number.isSafeInteger(lessonOrder) || lessonOrder < 1 || lessonOrder > 9999) throw new Error("Thứ tự bài học phải từ 1 đến 9999.");
-    lessonFields = { kind, series, lessonOrder };
+    lessonFields = { kind, series, lessonTopic, lessonOrder };
   }
+
   const title = requiredText(input.title, "Tiêu đề", 180);
   const excerpt = requiredText(input.excerpt, "Mô tả", 500);
   const minutes = Number(input.minutes);
@@ -179,4 +229,24 @@ export function prepareArticle(input, previous) {
     article: { id, category, ...lessonFields, ...(previous?.publishedAt ? { publishedAt: previous.publishedAt } : {}), ...(previous ? { color: previous.color, symbol: previous.symbol } : (Object.hasOwn(styles, category) ? styles[category] : styles["Ứng dụng"])), ...(image ? { image, imageAlt: imageAlt || "" } : {}), time: `${minutes} phút đọc`, title, excerpt, body },
     sanitized: body !== source
   };
+}
+
+export function validateLessonSeriesTopic(article, articles, editingIndex = -1) {
+  if (article.kind === "lesson" && articles.some((other, index) =>
+    index !== editingIndex && other.kind === "lesson" && other.series === article.series &&
+    other.lessonTopic && other.lessonTopic !== article.lessonTopic)) {
+    throw new Error("Các bài học trong cùng series phải có cùng chủ đề bài học, kể cả bài đang ẩn. Đổi chủ đề cả series trong thư viện.");
+  }
+}
+
+export function updateSeriesLessonTopic(html, series, lessonTopic) {
+  if (typeof series !== "string" || !series || series.length > 80 || !lessonTopics.includes(lessonTopic)) {
+    throw new Error("Series hoặc chủ đề bài học không hợp lệ.");
+  }
+  const articles = readArticles(html);
+  const lessons = articles.filter(article => article.kind === "lesson" && article.series === series);
+  if (!lessons.length) throw new Error("Không tìm thấy series bài học.");
+  if (lessons.every(article => article.lessonTopic === lessonTopic)) return html;
+  for (const article of lessons) article.lessonTopic = lessonTopic;
+  return writeArticles(html, articles);
 }
