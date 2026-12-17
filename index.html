@@ -70,9 +70,9 @@
     .nav-dropdown a { display: block; padding: 9px 11px; border-radius: 9px; overflow-wrap: anywhere; }
     .nav-dropdown a:hover, .nav-dropdown a:focus-visible { background: var(--green-soft); color: var(--accent-text); }
     .header-actions { display: flex; align-items: center; gap: 12px; }
-    .theme-toggle { width: 31.2px; height: 31.2px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; border-radius: 50%; }
+    .theme-toggle, .nav-toggle { width: 31.2px; height: 31.2px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; border-radius: 50%; }
     .theme-toggle svg, .icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    .theme-toggle svg { width: 13.6px; height: 13.6px; }
+    .theme-toggle svg, .nav-toggle svg { width: 13.6px; height: 13.6px; }
     .nav-toggle { display: none; }
     .hero { display: flex; flex-direction: column; align-items: center; gap: 39px; padding: 28px 0 0; text-align: center; }
     .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); font-size: 11px; font-weight: 700; letter-spacing: .3px; }
@@ -82,18 +82,22 @@
     h1 em { color: var(--accent-text); font-style: normal; }
     #hero-title em { position: relative; top: 5px; }
     .hero-copy > p { margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.85; }
-    .hero-bottom { margin-top: 25px; }
+    [data-theme="dark"] .hero-copy > p { color: #e0e1eb; }
+    .hero-copy > p span { display: inline-block; max-width: 100%; }
+    .hero-bottom { margin-top: 20px; }
     .hero-explore-links { display: flex; justify-content: center; gap: 9px; width: min(330px, 75%); margin: 0 auto; }
-    .hero-explore-link { display: inline-flex; flex: 1; align-items: center; justify-content: center; min-width: 0; min-height: 51px; padding: 11.25px 15px; border: 1px solid rgba(67, 92, 213, .3); border-radius: 999px; background: var(--hero-art); color: var(--ink); font-family: var(--font-interface); font-size: 16px; font-weight: 400; line-height: 1.4; box-shadow: 0 10px 24px rgba(67, 92, 213, .22); transition: transform .2s, box-shadow .2s; }
-    .hero-explore-link:hover, .hero-explore-link:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(67, 92, 213, .3); }
+    .hero-explore-link { display: inline-flex; flex: 1; align-items: center; justify-content: center; min-width: 0; min-height: 51px; padding: 11.25px 15px; border: 1px solid var(--green); border-radius: 999px; background: transparent; color: var(--green); font-family: var(--font-interface); font-size: 16px; font-weight: 400; line-height: 1.4; transition: transform .2s, box-shadow .2s, background-color .2s; }
+    .hero-explore-link:hover, .hero-explore-link:focus-visible { transform: translateY(-4px); background: var(--green-soft); }
     .hero-explore-link:active { transform: translateY(-1px); }
-    [data-theme="dark"] .hero-explore-link { border-color: rgba(174, 190, 255, .3); }
+    .hero-explore-link-primary { --hero-button-bg: linear-gradient(125deg, #7859bb, #6a60bd 50%, #536bb5); border-color: rgba(106, 96, 189, .5); background: var(--hero-button-bg); color: #fff; box-shadow: 0 10px 24px rgba(67, 92, 213, .3); }
+    .hero-explore-link-primary:hover, .hero-explore-link-primary:focus-visible { background: var(--hero-button-bg); box-shadow: 0 16px 30px rgba(67, 92, 213, .38); }
+    [data-theme="dark"] .hero-explore-link-primary { border-color: #8296ed; }
+    .hero-topics { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+    .hero-topics-title { margin: -12.4px 0 2.4px; color: var(--ink); font-size: 20px; font-weight: 600; line-height: 1.4; }
     .hero-art-desktop { position: relative; display: flex; justify-content: center; width: min(100%, 1360px); border-radius: min(6.47vw, 88px); }
     .hero-art-desktop::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to bottom right, #E9E1FF, #DDE6FF, #D3F0FF); animation: mobile-fade .6s ease both; }
     .hero-art-illustration { position: relative; width: min(75%, 885px, 75vw - 48px); container-type: inline-size; }
     .hero-art { display: block; width: 100%; height: auto; }
-    .hero-ai-caption { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: mobile-fade .8s ease 2.6s both; }
-    .hero-ai-caption text { fill: #3B3FB8; }
     .hero-ai-link { position: absolute; left: 43.53%; top: 32.94%; width: 12.94%; aspect-ratio: 1; border-radius: 50%; transition: transform .2s, box-shadow .2s; }
     .hero-ai-link:hover, .hero-ai-link:focus-visible { transform: translateY(-4px); }
     .hero-ai-link:focus-visible { box-shadow: 0 0 0 2px rgba(106,116,255,.7); }
@@ -123,7 +127,6 @@
     [data-theme="dark"] .hero-art-mobile > rect.mobile-appear { fill: transparent; }
     [data-theme="dark"] .mobile-pill rect { fill: #252f50; fill-opacity: 1; stroke: #6879b6; }
     [data-theme="dark"] .mobile-pill text { fill: #eef1ff; }
-    [data-theme="dark"] .hero-ai-caption text, [data-theme="dark"] .mobile-ai-caption { fill: #fff; }
     .mobile-topic-link { cursor: pointer; transition: transform .2s; }
     .mobile-topic-link:hover, .mobile-topic-link:focus-visible { transform: translateY(-4px); }
     .mobile-topic-link:active { transform: translateY(-1px); }
@@ -155,6 +158,7 @@
     body.listing-view #bai-viet, body.listing-view #bai-hoc { padding-top: 27px; }
     .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 30px; }
     .section-heading h2 { font-weight: 700; font-size: 38px; letter-spacing: -1.5px; line-height: 1.2; margin: 8px 0 0; }
+    .hero-topics-title, body:not(.listing-view):not(.reader-view) #articles-title, .about .eyebrow { font-family: "Be Vietnam Pro", sans-serif; font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: normal; }
     .listing-view .section-heading h2 { margin-top: 2.4px; }
     .course-back { display: inline-block; margin-bottom: 10px; color: var(--accent-text); font-size: 13px; font-weight: 600; }
     .course-back[hidden] { display: none; }
@@ -187,6 +191,7 @@
     .card-body h3 { margin: 0 0 10px; font-size: 17px; line-height: 1.5; letter-spacing: -.4px; }
     .card-body h3 a:hover { color: var(--accent-text); }
     .card-body p { color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 0; }
+    .article-card:not(.course-card) .card-body p { text-align: justify; }
     .about { margin-bottom: 80px; background: var(--green-soft); border-radius: 24px; padding: 42px 50px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
     .about > div { flex: 1; min-width: 0; }
     .about h2 { font-size: 26px; font-weight: 700; letter-spacing: -1px; margin: 8px 0; }
@@ -271,7 +276,8 @@
     }
     @media (max-width: 700px) {
       .header-inner { gap: 12px; }
-      .nav-toggle { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; }
+      body:not(.listing-view):not(.reader-view) #bai-viet .section-heading { justify-content: center; align-items: center; text-align: center; }
+      .nav-toggle { display: grid; }
       .nav { display: none; position: absolute; top: calc(100% + 8px); left: 20px; right: 20px; max-height: calc(100dvh - var(--header-height) - 16px); overflow-y: auto; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); font-size: 15px; }
       .nav.is-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
       .nav > a, .nav-menu summary { display: block; padding: 11px 12px; border-radius: 9px; }
@@ -311,7 +317,7 @@
       .reader-page { padding-bottom: 50px; }
     }
     html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after { transition-property: color, background-color, border-color, box-shadow, fill, stroke, filter, transform; transition-duration: .35s; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } .hero-art-desktop::before, .hero-art-mobile *, .hero-topic-label, .hero-ai-visual, .hero-ai-text, .hero-ai-caption { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } .hero-art-desktop::before, .hero-art-mobile *, .hero-topic-label, .hero-ai-visual, .hero-ai-text { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -321,7 +327,7 @@
       <nav class="nav" id="primary-nav" aria-label="Điều hướng chính">
         <a class="active" href="index.html#trang-chu">Trang chủ</a>
         <details class="nav-menu"><summary>Kiến thức</summary><div class="nav-dropdown" id="knowledge-menu"></div></details>
-        <details class="nav-menu"><summary>Bài Học</summary><div class="nav-dropdown" id="learning-menu"></div></details>
+        <details class="nav-menu"><summary>Bài học</summary><div class="nav-dropdown" id="learning-menu"></div></details>
         <a href="index.html#gioi-thieu">Giới thiệu</a>
       </nav>
       <div class="header-actions">
@@ -339,28 +345,26 @@
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Giải mã công nghệ.<br><em>Ứng dụng thực tế.</em></h1>
-        <p>Khám phá Trí Tuệ Nhân Tạo và Phân Tích Dữ Liệu từ nền tảng đến ứng dụng.</p>
+        <p><span>Khám phá Trí Tuệ Nhân Tạo &amp; Phân Tích Dữ Liệu</span> <span>từ nền tảng đến ứng dụng.</span></p>
         <nav class="hero-bottom" aria-label="Khám phá">
           <div class="hero-explore-links">
-            <a class="hero-explore-link" href="index.html?trang=kien-thuc&amp;chu-de=T%E1%BA%A5t%20c%E1%BA%A3">Kiến thức</a>
+            <a class="hero-explore-link hero-explore-link-primary" href="index.html?trang=kien-thuc&amp;chu-de=T%E1%BA%A5t%20c%E1%BA%A3">Kiến thức</a>
             <a class="hero-explore-link" href="index.html?trang=hoc">Bài học</a>
           </div>
         </nav>
       </div>
-      <div class="hero-art-desktop">
-        <div class="hero-art-illustration">
-          <img class="hero-art" src="images/ai_technology_banner.svg?v=animated-8" alt="Minh họa công nghệ AI">
-          <svg class="hero-ai-caption" viewBox="0 0 680 255" aria-hidden="true">
-            <defs><path id="hero-ai-caption-path" d="M270 128 A70 70 0 0 1 410 128"/></defs>
-            <text text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="8" font-weight="500"><textPath href="#hero-ai-caption-path" startOffset="50%">Chủ đề bạn quan tâm?</textPath></text>
-          </svg>
-          <a class="hero-ai-link" href="index.html?trang=kien-thuc&amp;chu-de=AI%20c%C4%83n%20b%E1%BA%A3n" aria-label="Xem bài viết kiến thức về AI căn bản">
-            <svg class="hero-ai-visual" viewBox="0 0 88 88" aria-hidden="true">
-              <defs><radialGradient id="hero-ai-orb" cx=".35" cy=".3" r=".8"><stop stop-color="#FFF"/><stop offset=".25" stop-color="#C7BEFF"/><stop offset=".65" stop-color="#6F63F5"/><stop offset="1" stop-color="#3A4BD8"/></radialGradient></defs>
-              <circle cx="44" cy="44" r="44" fill="url(#hero-ai-orb)"/>
-              <ellipse cx="32" cy="26" rx="16" ry="9" fill="#FFF" opacity=".35" transform="rotate(-30 32 26)"/>
-              <text class="hero-ai-text" x="44" y="53" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif" font-size="26" font-weight="500" letter-spacing="3" fill="#FFF">AI</text>
-            </svg>
+      <div class="hero-topics">
+        <h2 class="hero-topics-title">Chủ đề bạn quan tâm?</h2>
+        <div class="hero-art-desktop">
+          <div class="hero-art-illustration">
+            <img class="hero-art" src="images/ai_technology_banner.svg?v=animated-8" alt="Minh họa công nghệ AI">
+            <a class="hero-ai-link" href="index.html?trang=kien-thuc&amp;chu-de=AI%20c%C4%83n%20b%E1%BA%A3n" aria-label="Xem bài viết kiến thức về AI căn bản">
+              <svg class="hero-ai-visual" viewBox="0 0 88 88" aria-hidden="true">
+                <defs><radialGradient id="hero-ai-orb" cx=".35" cy=".3" r=".8"><stop stop-color="#FFF"/><stop offset=".25" stop-color="#C7BEFF"/><stop offset=".65" stop-color="#6F63F5"/><stop offset="1" stop-color="#3A4BD8"/></radialGradient></defs>
+                <circle cx="44" cy="44" r="44" fill="url(#hero-ai-orb)"/>
+                <ellipse cx="32" cy="26" rx="16" ry="9" fill="#FFF" opacity=".35" transform="rotate(-30 32 26)"/>
+                <text class="hero-ai-text" x="44" y="53" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif" font-size="26" font-weight="500" letter-spacing="3" fill="#FFF">AI</text>
+              </svg>
           </a>
           <a class="hero-topic-link hero-topic-data" href="index.html?trang=kien-thuc&amp;chu-de=D%E1%BB%AF%20li%E1%BB%87u" aria-label="Xem bài viết kiến thức về Dữ liệu"><span class="hero-topic-label">DATA</span></a>
           <a class="hero-topic-link hero-topic-robot" href="index.html?trang=kien-thuc&amp;chu-de=Robot" aria-label="Xem bài viết kiến thức về Robot"><span class="hero-topic-label">ROBOTICS</span></a>
@@ -376,7 +380,6 @@
           <radialGradient id="mobile-banner-halo"><stop stop-color="#7B6CFF" stop-opacity=".45"/><stop offset=".6" stop-color="#6D9BFF" stop-opacity=".15"/><stop offset="1" stop-color="#6D9BFF" stop-opacity="0"/></radialGradient>
           <radialGradient id="mobile-banner-orb" cx=".35" cy=".3" r=".8"><stop stop-color="#FFF"/><stop offset=".25" stop-color="#C7BEFF"/><stop offset=".65" stop-color="#6F63F5"/><stop offset="1" stop-color="#3A4BD8"/></radialGradient>
           <linearGradient id="mobile-banner-ring"><stop stop-color="#8E7BFF" stop-opacity="0"/><stop offset=".5" stop-color="#6A74FF" stop-opacity=".9"/><stop offset="1" stop-color="#4CC3FF"/></linearGradient>
-          <path id="mobile-ai-caption-path" d="M108 117 A72 72 0 0 1 252 117"/>
         </defs>
         <rect class="mobile-appear" width="360" height="234" rx="32" fill="url(#mobile-banner-bg)"/>
         <g class="mobile-network" fill="none" stroke="#6A74FF" stroke-width=".8" opacity=".5">
@@ -394,7 +397,6 @@
           <text class="mobile-ai" x="180" y="126" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif" font-size="26" font-weight="500" letter-spacing="3" fill="#FFF">AI</text>
           <circle class="mobile-ai-target" cx="180" cy="117" r="47" fill="transparent"/>
         </a>
-        <text class="mobile-network mobile-ai-caption" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif" font-size="9" font-weight="500" fill="#3B3FB8"><textPath href="#mobile-ai-caption-path" startOffset="50%">Chủ đề bạn quan tâm?</textPath></text>
         <g class="mobile-network" fill="#6A74FF"><circle cx="124" cy="63" r="3"/><circle cx="236" cy="63" r="3"/><circle cx="124" cy="171" r="3"/><circle cx="236" cy="171" r="3"/></g>
         <g text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="500" letter-spacing="1.5" fill="#3B3FB8">
           <a class="mobile-topic-link" href="index.html?trang=kien-thuc&amp;chu-de=D%E1%BB%AF%20li%E1%BB%87u" aria-label="Xem bài viết kiến thức về Dữ liệu"><g class="mobile-pill"><rect x="18" y="12" width="110" height="36" rx="18" fill="#FFF" fill-opacity=".5" stroke="#FFF"/><text x="73" y="35">DATA</text></g></a>
@@ -403,11 +405,12 @@
           <a class="mobile-topic-link" href="index.html?trang=kien-thuc&amp;chu-de=T%C3%A1c%20nh%C3%A2n%20AI" aria-label="Xem bài viết kiến thức về Tác nhân AI"><g class="mobile-pill"><rect x="196" y="186" width="146" height="36" rx="18" fill="#FFF" fill-opacity=".5" stroke="#FFF"/><text x="269" y="209">AGENT</text></g></a>
         </g>
       </svg>
+      </div>
     </section>
 
     <section class="wrap section" id="bai-viet" aria-labelledby="articles-title">
       <div class="section-heading">
-        <div><h2 id="articles-title">Bài viết mới nhất.</h2></div>
+        <div><h2 id="articles-title">Bài viết mới nhất</h2></div>
       </div>
       <div class="listing-controls">
         <select class="listing-filter" id="article-filter" aria-label="Lọc bài viết theo chủ đề">
