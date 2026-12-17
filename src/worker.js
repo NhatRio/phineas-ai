@@ -1,5 +1,5 @@
 import { AuthStore } from "./auth.js";
-import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "./articles.js";
+import { darkLogoImagePath, faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "./articles.js";
 
 export { AuthStore };
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -272,7 +272,7 @@ async function saveCourseDescription(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if ((["/", "/index.html", `/${heroImagePath}`, `/${logoImagePath}`, `/${faviconImagePath}`].includes(url.pathname) || imagePathPattern.test(url.pathname.slice(1))) && (request.method === "GET" || request.method === "HEAD")) {
+    if ((["/", "/index.html", `/${heroImagePath}`, `/${logoImagePath}`, `/${darkLogoImagePath}`, `/${faviconImagePath}`].includes(url.pathname) || imagePathPattern.test(url.pathname.slice(1))) && (request.method === "GET" || request.method === "HEAD")) {
       return env.ASSETS.fetch(request);
     }
     if (url.pathname === "/admin" && request.method === "GET") return Response.redirect(new URL("/admin/", url), 302);

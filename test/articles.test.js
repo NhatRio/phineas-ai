@@ -362,6 +362,7 @@ test("Worker yêu cầu phiên đăng nhập, kiểm tra nguồn và chống ghi
     assert.equal((await call("/images/anh-thu.webp")).status, 200);
     assert.equal((await call("/images/ai_technology_banner.svg")).status, 200);
     assert.equal((await call("/images/tech2do-logo.svg")).status, 200);
+    assert.equal((await call("/images/tech2do-logo-dark.svg")).status, 200);
     assert.equal((await call("/images/favicon.svg")).status, 200);
     assert.equal((await call("/images/anh-thu.svg")).status, 404);
     assert.equal((await call("/admin/api/articles")).status, 401);

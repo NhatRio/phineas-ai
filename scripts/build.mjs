@@ -1,5 +1,5 @@
 import { copyFile, mkdir, readdir, unlink } from "node:fs/promises";
-import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath } from "../src/articles.js";
+import { darkLogoImagePath, faviconImagePath, heroImagePath, imagePathPattern, logoImagePath } from "../src/articles.js";
 
 await mkdir("dist/admin", { recursive: true });
 await mkdir("dist/images", { recursive: true });
@@ -11,6 +11,7 @@ await Promise.all([
   copyFile("index.html", "dist/index.html"),
   copyFile(heroImagePath, `dist/${heroImagePath}`),
   copyFile(logoImagePath, `dist/${logoImagePath}`),
+  copyFile(darkLogoImagePath, `dist/${darkLogoImagePath}`),
   copyFile(faviconImagePath, `dist/${faviconImagePath}`),
   ...images.map(name => copyFile(`images/${name}`, `dist/images/${name}`)),
   ...builtImages.filter(entry => entry.isFile() && imagePathPattern.test(`images/${entry.name}`) && !images.includes(entry.name)).map(entry => unlink(`dist/images/${entry.name}`)),

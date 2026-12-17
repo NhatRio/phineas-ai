@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "../src/articles.js";
+import { darkLogoImagePath, faviconImagePath, heroImagePath, imagePathPattern, logoImagePath, prepareArticle, readArticles, readCourseDescriptions, readHomepageSelection, readVisibility, updateCourseDescription, updateHomepageSelection, updateSeriesLessonTopic, updateVisibility, validateLessonSeriesTopic, writeArticles } from "../src/articles.js";
 import { AuthStore } from "../src/auth.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -14,6 +14,7 @@ const assets = {
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   [`/${heroImagePath}`]: [heroImagePath, "image/svg+xml; charset=utf-8"],
   [`/${logoImagePath}`]: [logoImagePath, "image/svg+xml; charset=utf-8"],
+  [`/${darkLogoImagePath}`]: [darkLogoImagePath, "image/svg+xml; charset=utf-8"],
   [`/${faviconImagePath}`]: [faviconImagePath, "image/svg+xml; charset=utf-8"],
   "/admin/": ["admin/index.html", "text/html; charset=utf-8"],
   "/admin/index.html": ["admin/index.html", "text/html; charset=utf-8"],

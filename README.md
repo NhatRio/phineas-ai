@@ -26,7 +26,7 @@ Không còn yêu cầu Cloudflare Access. Nếu đã cấu hình ứng dụng Ac
 ## Sử dụng
 
 - Menu thu gọn tự ẩn khi cuộn xuống và hiện lại khi cuộn lên hoặc về đầu trang. Nút đổi giao diện sáng/tối xuất hiện trên các trang công khai; lựa chọn được dùng chung.
-- Logo trong menu và chân trang sử dụng tệp `images/tech2do-logo.svg`.
+- Logo trong menu và chân trang dùng `images/tech2do-logo.svg` cho giao diện sáng và `images/tech2do-logo-dark.svg` cho giao diện tối.
 - Biểu tượng tab dùng tệp `images/favicon.svg` trên website và trang quản trị.
 - Chân trang hiển thị năm bản quyền hiện tại cùng liên kết đến phần giới thiệu và LinkedIn.
 - Hình minh họa đầu trang dùng tệp `images/ai_technology_banner.svg` trên màn hình lớn, với nền banner được mở rộng bằng CSS; điện thoại dùng SVG nội tuyến có bố cục riêng. Banner đổi màu theo giao diện; hiệu ứng xuất hiện chạy một lần và được tắt nếu trình duyệt yêu cầu giảm chuyển động.

@@ -13,6 +13,7 @@ export const lessonTopics = ["Agentic AI", "Claude", "Vibe Coding", "Xử Lý D�
 export const imagePathPattern = /^images\/[a-z0-9][a-z0-9._-]{0,150}\.(?:png|jpe?g|gif|webp)$/i;
 export const heroImagePath = "images/ai_technology_banner.svg";
 export const logoImagePath = "images/tech2do-logo.svg";
+export const darkLogoImagePath = "images/tech2do-logo-dark.svg";
 export const faviconImagePath = "images/favicon.svg";
 const styles = {
   "AI căn bản": { color: "sage", symbol: "✳" },
